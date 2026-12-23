@@ -50,6 +50,18 @@
       font-size: 0.98rem;
       line-height: 1.45;
     }
+    .steps {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+    }
+    .step-bar {
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--border);
+    }
+    .step-bar.active { background: var(--accent-hover); }
     .card {
       background: var(--card);
       border: 2px solid var(--border);
@@ -80,7 +92,7 @@
     }
     .opt.selected {
       border-color: var(--accent-hover);
-      background: #fffBEB;
+      background: #fffbeb;
     }
     .opt strong { display: block; font-size: 1.05rem; }
     .opt small { display: block; color: var(--muted); font-size: 0.88rem; margin-top: 0.15rem; }
@@ -135,6 +147,11 @@
       border-radius: 999px;
       margin-bottom: 0.6rem;
     }
+    .status-msg {
+      margin-top: 0.75rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -146,7 +163,14 @@
       </p>
     </header>
 
+    <div class="steps" id="progress">
+      <div class="step-bar active"></div>
+      <div class="step-bar"></div>
+      <div class="step-bar"></div>
+    </div>
+
     <div class="card">
+      <!-- Page 1: Request -->
       <div class="screen active" id="screen-request">
         <h1>What do you need done?</h1>
         <p class="hint">Pick the bucket that fits, set your top price, and tell us how to reach you.</p>
@@ -215,12 +239,13 @@
         <input type="tel" id="phone" placeholder="(555) 555-5555" />
 
         <div class="row">
-          <button type="button" class="btn btn-primary" onclick="goPreauth()">Continue to Pre-Authorization &rarr;</button>
+          <button type="button" class="btn btn-primary" onclick="goPreauth()">Next: 5% Pre-Authorization &rarr;</button>
         </div>
       </div>
 
+      <!-- Page 2: 5% Pre-Authorization -->
       <div class="screen" id="screen-preauth">
-        <span class="badge">Step 2 of 2 &mdash; Pre-Authorization</span>
+        <span class="badge">Page 2 of 3 &mdash; Pre-Authorization</span>
         <h2>Authorize 5% hold to start crew search</h2>
         <p class="hint">
           Once your pre-authorization clears, our service starts looking for the right crew. You pay Searchlight, and we handle paying the pro.
@@ -231,37 +256,61 @@
         <div class="summary-row"><span>Your Price</span><strong id="pre-budget">&mdash;</strong></div>
         <div class="summary-row"><span>5% Pre-Auth Hold</span><strong id="pre-hold">&mdash;</strong></div>
 
-        <label for="card-last4">Card / Payment Reference (Preview)</label>
-        <input type="text" id="card-last4" placeholder="Demo only &mdash; wire Stripe/Square pre-auth" />
+        <label for="auth-ref">Pre-Auth Card / Reference (Preview)</label>
+        <input type="text" id="auth-ref" placeholder="Demo only &mdash; wire Stripe/Square pre-auth" />
 
         <div class="row">
-          <button type="button" class="btn btn-secondary" onclick="showScreen('screen-request')">&larr; Back</button>
-          <button type="button" class="btn btn-primary" onclick="completePreauth()">Clear Pre-Auth &amp; Start Search</button>
+          <button type="button" class="btn btn-secondary" onclick="goStep(0)">&larr; Back</button>
+          <button type="button" class="btn btn-primary" onclick="goPayment()">Next: Payment &amp; Confirmation &rarr;</button>
         </div>
       </div>
 
-      <div class="screen" id="screen-done">
-        <span class="badge">Pre-Auth Cleared &mdash; Search Active</span>
-        <h2>We are on it</h2>
+      <!-- Page 3: Payment & Confirmation -->
+      <div class="screen" id="screen-payment">
+        <span class="badge">Page 3 of 3 &mdash; Payment &amp; Confirmation</span>
+        <h2>Payment &amp; search confirmation</h2>
         <p class="hint">
           We will do our best to find someone willing to do the job at your price. We will let you know once we lock someone in to schedule the service.
         </p>
 
         <div class="summary-row"><span>Ref #</span><strong>SL-1042</strong></div>
-        <div class="summary-row"><span>Job Type</span><strong id="done-type">&mdash;</strong></div>
-        <div class="summary-row"><span>Timing</span><strong id="done-when">&mdash;</strong></div>
-        <div class="summary-row"><span>Your Price</span><strong id="done-budget">&mdash;</strong></div>
-        <div class="summary-row"><span>5% Hold Authorized</span><strong id="done-hold">&mdash;</strong></div>
+        <div class="summary-row"><span>Job Type</span><strong id="pay-type">&mdash;</strong></div>
+        <div class="summary-row"><span>Timing</span><strong id="pay-when">&mdash;</strong></div>
+        <div class="summary-row"><span>Your Job Price</span><strong id="pay-budget">&mdash;</strong></div>
+        <div class="summary-row"><span>5% Pre-Auth Hold</span><strong id="pay-hold">&mdash;</strong></div>
+
+        <label for="pay-method">Payment method for Searchlight</label>
+        <select id="pay-method">
+          <option value="Card on file (5% hold active)">Card on file (5% hold active)</option>
+          <option value="ACH / Bank transfer">ACH / Bank transfer</option>
+          <option value="Invoice after crew locks in">Invoice after crew locks in</option>
+        </select>
+
+        <label for="pay-notes">Billing / scheduling notes (optional)</label>
+        <input type="text" id="pay-notes" placeholder="e.g., Gate code or call before charging" />
 
         <div class="row">
-          <button type="button" class="btn btn-primary" onclick="showScreen('screen-request')">Start Another Request</button>
+          <button type="button" class="btn btn-secondary" onclick="goStep(1)">&larr; Back</button>
+          <button type="button" class="btn btn-primary" onclick="confirmRequest()">Confirm &amp; Start Search</button>
         </div>
+        <div class="status-msg" id="confirm-status"></div>
       </div>
     </div>
   </div>
 
   <script>
     const state = { bucket: 'Minor', when: 'Soonest at my price' };
+    const screens = ['screen-request', 'screen-preauth', 'screen-payment'];
+
+    function goStep(index) {
+      screens.forEach((id, i) => {
+        document.getElementById(id).classList.toggle('active', i === index);
+      });
+      document.querySelectorAll('#progress .step-bar').forEach((bar, i) => {
+        bar.classList.toggle('active', i <= index);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     function wireGroup(id, key, onSelect) {
       const el = document.getElementById(id);
@@ -292,23 +341,11 @@
 
     budgetEl.addEventListener('input', () => {
       const v = getBudget();
-      if (v > 0) {
-        const hold = (v * 0.05).toFixed(2);
-        holdPreview.innerHTML =
-          `Pre-authorization hold (5% of your job price): <strong>$${hold}</strong><br />` +
-          `You pay Searchlight, and we pay the crew. Search only starts after this hold clears.`;
-      } else {
-        holdPreview.innerHTML =
-          `Pre-authorization hold (5% of your job price): <strong>$—</strong><br />` +
-          `You pay Searchlight, and we pay the crew. Search only starts after this hold clears.`;
-      }
+      const holdText = v > 0 ? `$${(v * 0.05).toFixed(2)}` : '$—';
+      holdPreview.innerHTML =
+        `Pre-authorization hold (5% of your job price): <strong>${holdText}</strong><br />` +
+        `You pay Searchlight, and we pay the crew. Search only starts after this hold clears.`;
     });
-
-    function showScreen(id) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
 
     function bucketLabel() {
       return state.bucket === 'Ongoing'
@@ -324,18 +361,25 @@
       document.getElementById('pre-when').textContent = state.when;
       document.getElementById('pre-budget').textContent = priceText;
       document.getElementById('pre-hold').textContent = hold;
-      showScreen('screen-preauth');
+      goStep(1);
     }
 
-    function completePreauth() {
+    function goPayment() {
       const v = getBudget();
       const hold = v > 0 ? `$${(v * 0.05).toFixed(2)}` : '—';
       const priceText = v > 0 ? `$${v.toFixed(2)}` : '—';
-      document.getElementById('done-type').textContent = bucketLabel();
-      document.getElementById('done-when').textContent = state.when;
-      document.getElementById('done-budget').textContent = priceText;
-      document.getElementById('done-hold').textContent = hold;
-      showScreen('screen-done');
+      document.getElementById('pay-type').textContent = bucketLabel();
+      document.getElementById('pay-when').textContent = state.when;
+      document.getElementById('pay-budget').textContent = priceText;
+      document.getElementById('pay-hold').textContent = hold;
+      document.getElementById('confirm-status').textContent = '';
+      goStep(2);
+    }
+
+    function confirmRequest() {
+      const method = document.getElementById('pay-method').value;
+      document.getElementById('confirm-status').textContent =
+        `Confirmed (SL-1042) via ${method}. Search is active — we will text you once a crew locks in.`;
     }
   </script>
 </body>
