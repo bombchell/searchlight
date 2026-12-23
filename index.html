@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Searchlight — Name Your Price &amp; Deadline</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; background: #111; color: #f5f5f5; }
+    h1 { margin-bottom: 0.25rem; }
+    p.sub { color: #bbb; font-size: 0.95rem; margin-top: 0; }
+    label { display: block; margin-top: 1rem; font-weight: 600; font-size: 0.9rem; }
+    input, select, textarea { width: 100%; padding: 0.65rem; margin-top: 0.3rem; border-radius: 6px; border: 1px solid #333; background: #1c1c1c; color: #fff; box-sizing: border-box; }
+    .calc { margin-top: 0.5rem; font-size: 0.85rem; color: #6ee7b7; }
+    button { width: 100%; margin-top: 1.5rem; padding: 0.85rem; border: none; border-radius: 6px; background: #f59e0b; color: #111; font-weight: 700; font-size: 1rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Searchlight</h1>
+  <p class="sub">Name your job, deadline, and max budget. You pay a flat <strong>5% Searchlight Fee</strong> on the actual pro price—if we find someone cheaper, you keep the savings.</p>
+
+  <form action="https://api.web3forms.com/submit" method="POST">
+    <input type="hidden" name="access_key" value="1217067e-2243-47db-aee1-81c74b7dcc6d" />
+    <input type="hidden" name="subject" value="New Searchlight Job Request" />
+    <label>Name <input type="text" name="name" required /></label>
+    <label>Phone (Text-friendly) <input type="tel" name="phone" required /></label>
+    <label>ZIP Code <input type="text" name="zip" required /></label>
+    <label>What do you need done? <textarea name="job" rows="3" placeholder="e.g., Plow 2-car driveway, fix leak under sink" required></textarea></label>
+    <label>When do you need it?
+      <select name="timeframe" required>
+        <option value="Now">Now (Emergency / Today)</option>
+        <option value="Soon">Soon (24–72 Hours / Specific Day)</option>
+        <option value="Whenever">Whenever (Flexible / Best Price)</option>
+      </select>
+    </label>
+    <label>Max Total Budget ($)
+      <input type="number" id="budget" name="max_budget" min="20" step="1" placeholder="1000" required />
+    </label>
+    <div class="calc" id="calc">Target vendor payout: up to $— (5% fee included)</div>
+    <button type="submit">Send My Request</button>
+  </form>
+
+  <script>
+    const b = document.getElementById('budget');
+    const c = document.getElementById('calc');
+    b.addEventListener('input', () => {
+      const val = parseFloat(b.value);
+      if (val > 0) {
+        const target = (val / 1.05).toFixed(2);
+        c.textContent = `Target vendor payout: up to $${target} (5% fee scales down if pro is cheaper)`;
+      } else {
+        c.textContent = 'Target vendor payout: up to $— (5% fee included)';
+      }
+    });
+  </script>
+</body>
+</html>
