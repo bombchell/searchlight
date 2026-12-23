@@ -6,198 +6,134 @@
   <title>Searchlight</title>
   <style>
     :root {
-      --bg: #0f0f11;
-      --card: #18181c;
-      --card-hover: #222228;
-      --border: #2c2c35;
-      --text: #f5f5f7;
-      --muted: #9a9aa6;
+      --bg: #f4f4f0;
+      --card: #ffffff;
+      --border: #d8d8d0;
+      --text: #16161a;
+      --muted: #555560;
       --accent: #f59e0b;
-      --accent-dark: #111;
-      --green: #34d399;
+      --accent-hover: #d97706;
+      --soft: #fafaf7;
+      --ok-bg: #e8f5ee;
+      --ok-text: #14532d;
     }
-
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      display: flex;
-      justify-content: center;
-      padding: 1.5rem 1rem 3rem;
+      padding: 1rem;
     }
-
     .app {
-      width: 100%;
-      max-width: 440px;
+      max-width: 520px;
+      margin: 0.5rem auto 2.5rem;
     }
-
-    header {
-      margin-bottom: 1.25rem;
-    }
+    header { margin-bottom: 1rem; }
     .brand {
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.5rem;
     }
     .dot {
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background: var(--accent);
       display: inline-block;
     }
     .tagline {
-      margin: 0.25rem 0 0;
+      margin: 0.35rem 0 0;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.98rem;
+      line-height: 1.45;
     }
-
-    .steps {
-      display: flex;
-      gap: 0.4rem;
-      margin-bottom: 1.25rem;
-    }
-    .step-bar {
-      flex: 1;
-      height: 4px;
-      border-radius: 99px;
-      background: var(--border);
-      transition: background 0.25s ease;
-    }
-    .step-bar.active { background: var(--accent); }
-
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.25rem;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 1.35rem 1.2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
     }
-
     .screen { display: none; }
     .screen.active { display: block; }
-
-    h2 {
-      margin: 0 0 0.35rem;
-      font-size: 1.15rem;
-    }
-    .hint {
-      margin: 0 0 1rem;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .option-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      margin-bottom: 1rem;
-    }
-    .opt-btn {
-      width: 100%;
-      text-align: left;
-      background: #121216;
-      border: 1.5px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 0.85rem 1rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .opt-btn:hover { background: var(--card-hover); }
-    .opt-btn.selected {
-      border-color: var(--accent);
-      background: rgba(245, 158, 11, 0.1);
-    }
-    .opt-title {
-      font-weight: 700;
-      font-size: 0.98rem;
-      display: block;
-    }
-    .opt-desc {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 0.15rem;
-      display: block;
-    }
-
+    h1, h2 { margin: 0 0 0.35rem; font-size: 1.35rem; line-height: 1.2; }
+    .hint { margin: 0 0 1rem; color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
     label {
       display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin: 0.9rem 0 0.3rem;
-      color: #ddd;
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 1rem 0 0.35rem;
     }
+    .grid { display: flex; flex-direction: column; gap: 0.6rem; }
+    .opt {
+      width: 100%;
+      text-align: left;
+      background: var(--soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .opt.selected {
+      border-color: var(--accent-hover);
+      background: #fffBEB;
+    }
+    .opt strong { display: block; font-size: 1.05rem; }
+    .opt small { display: block; color: var(--muted); font-size: 0.88rem; margin-top: 0.15rem; }
+    .opt.compact { padding: 0.7rem 0.9rem; background: #f2f2ee; }
     input, select, textarea {
       width: 100%;
-      padding: 0.7rem 0.8rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #121216;
+      padding: 0.85rem 0.9rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1.05rem;
+      background: #fff;
       color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    .calc-box {
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-hover); }
+    .hold-box {
       margin-top: 0.65rem;
-      padding: 0.7rem 0.85rem;
-      border-radius: 8px;
-      background: rgba(52, 211, 153, 0.08);
-      border: 1px solid rgba(52, 211, 153, 0.25);
-      font-size: 0.84rem;
-      color: var(--green);
-      line-height: 1.4;
+      padding: 0.8rem 0.95rem;
+      border-radius: 10px;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-size: 0.95rem;
+      line-height: 1.45;
     }
-
-    .row {
-      display: flex;
-      gap: 0.6rem;
-      margin-top: 1.25rem;
-    }
+    .row { display: flex; gap: 0.6rem; margin-top: 1.25rem; }
     .btn {
       flex: 1;
-      padding: 0.8rem;
-      border-radius: 9px;
-      border: none;
-      font-size: 0.95rem;
-      font-weight: 700;
+      padding: 0.95rem;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-size: 1.05rem;
+      font-weight: 800;
       cursor: pointer;
     }
-    .btn-primary {
-      background: var(--accent);
-      color: var(--accent-dark);
-    }
-    .btn-secondary {
-      background: var(--border);
-      color: var(--text);
-      flex: 0.45;
-    }
-
+    .btn-primary { background: var(--accent); border-color: var(--accent-hover); color: #111; }
+    .btn-secondary { background: #e8e8e2; color: #111; flex: 0.42; }
     .summary-row {
       display: flex;
       justify-content: space-between;
-      padding: 0.45rem 0;
+      gap: 0.75rem;
+      padding: 0.55rem 0;
       border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
+      font-size: 0.96rem;
     }
-    .summary-row span:first-child { color: var(--muted); }
+    .summary-row span { color: var(--muted); }
     .badge {
       display: inline-block;
-      background: rgba(52, 211, 153, 0.15);
-      color: var(--green);
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 0.25rem 0.6rem;
-      border-radius: 99px;
-      margin-bottom: 0.75rem;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
     }
   </style>
 </head>
@@ -205,133 +141,133 @@
   <div class="app">
     <header>
       <div class="brand"><span class="dot"></span> Searchlight</div>
-      <p class="tagline">Name the job, deadline, and max budget. Flat 5% fee on actual pro price.</p>
+      <p class="tagline">
+        We will do our best to find someone willing to do the job at your price. We will let you know once we lock someone in to schedule the service.
+      </p>
     </header>
 
-    <div class="steps" id="progress">
-      <div class="step-bar active"></div>
-      <div class="step-bar"></div>
-      <div class="step-bar"></div>
-    </div>
-
     <div class="card">
-      <div class="screen active" id="step-1">
-        <h2>What kind of job is it?</h2>
-        <p class="hint">Pick one to start your request.</p>
+      <div class="screen active" id="screen-request">
+        <h1>What do you need done?</h1>
+        <p class="hint">Pick the bucket that fits, set your top price, and tell us how to reach you.</p>
 
-        <div class="option-grid" id="type-grid">
-          <button type="button" class="opt-btn selected" data-value="Minor">
-            <span class="opt-title">Minor</span>
-            <span class="opt-desc">Leaky faucet, outlet swap, handyman fix</span>
+        <label>1. Job type</label>
+        <div class="grid" id="bucket-grid">
+          <button type="button" class="opt selected" data-value="Minor">
+            <strong>Minor ($1,000 or below)</strong>
+            <small>Quick repairs, outlets, handyman fixes</small>
           </button>
-          <button type="button" class="opt-btn" data-value="Major">
-            <span class="opt-title">Major</span>
-            <span class="opt-desc">Roofing, HVAC install, remodel, concrete</span>
+          <button type="button" class="opt" data-value="Major">
+            <strong>Major (up to a week to finish)</strong>
+            <small>Multi-day crews, roofing, HVAC, concrete</small>
           </button>
-          <button type="button" class="opt-btn" data-value="Ongoing">
-            <span class="opt-title">Ongoing</span>
-            <span class="opt-desc">Snow plowing, lawn care, cleaning, day care</span>
+          <button type="button" class="opt" data-value="Ongoing">
+            <strong>Ongoing (Daily, Weekly, and/or Yearly)</strong>
+            <small>Snow plowing, lawn care, cleaning, recurring help</small>
           </button>
         </div>
 
-        <div id="freq-wrap" style="display: none;">
+        <div id="freq-wrap" style="display:none;">
           <label for="frequency">How often?</label>
           <select id="frequency">
-            <option value="Per storm / snowfall">Per storm / snowfall</option>
+            <option value="Daily">Daily</option>
             <option value="Weekly">Weekly</option>
-            <option value="Bi-weekly">Bi-weekly</option>
-            <option value="Monthly">Monthly</option>
+            <option value="Yearly">Yearly</option>
           </select>
         </div>
 
-        <label for="job">What do you need done?</label>
-        <textarea id="job" rows="2" placeholder="e.g., Plow 2-car driveway"></textarea>
+        <label for="job">2. Describe the job</label>
+        <textarea id="job" rows="2" placeholder="e.g., Plow 2-car driveway or replace kitchen faucet"></textarea>
 
-        <label for="zip">ZIP Code</label>
-        <input type="text" id="zip" placeholder="e.g., 46307" />
-
-        <div class="row">
-          <button type="button" class="btn btn-primary" onclick="goStep(2)">Next &rarr;</button>
-        </div>
-      </div>
-
-      <div class="screen" id="step-2">
-        <h2>When do you need it done?</h2>
-        <p class="hint">Pick your urgency level.</p>
-
-        <div class="option-grid" id="time-grid">
-          <button type="button" class="opt-btn" data-value="Now">
-            <span class="opt-title">Now</span>
-            <span class="opt-desc">Emergency / needs attention today</span>
+        <label>3. Timing</label>
+        <div class="grid" id="when-grid">
+          <button type="button" class="opt" data-value="Now">
+            <strong>Now</strong>
+            <small>Emergency / today</small>
           </button>
-          <button type="button" class="opt-btn selected" data-value="Soon">
-            <span class="opt-title">Soon</span>
-            <span class="opt-desc">Within 24&ndash;72 hours or a specific day</span>
+          <button type="button" class="opt" data-value="Soon">
+            <strong>Soon</strong>
+            <small>Within a few days or a specific day</small>
           </button>
-          <button type="button" class="opt-btn" data-value="Whenever">
-            <span class="opt-title">Whenever</span>
-            <span class="opt-desc">Flexible timing for the best price</span>
+          <button type="button" class="opt compact selected" data-value="Soonest at my price">
+            <strong>Soonest at my price</strong>
+            <small>Default: we wait until a crew accepts your number</small>
           </button>
         </div>
 
-        <label for="deadline-note">Specific day or note (optional)</label>
+        <label for="deadline-note">Day or note (optional)</label>
         <input type="text" id="deadline-note" placeholder="e.g., Before Monday morning" />
 
-        <div class="row">
-          <button type="button" class="btn btn-secondary" onclick="goStep(1)">&larr; Back</button>
-          <button type="button" class="btn btn-primary" onclick="goStep(3)">Next &rarr;</button>
-        </div>
-      </div>
-
-      <div class="screen" id="step-3">
-        <h2>Name your max price</h2>
-        <p class="hint" id="budget-hint">If a pro does it for less, you keep the savings and pay 5% of the lower price.</p>
-
-        <label for="budget" id="budget-label">Max total budget ($)</label>
+        <label for="budget" id="budget-label">4. Most you will pay ($)</label>
         <input type="number" id="budget" min="20" step="1" placeholder="1000" />
-        <div class="calc-box" id="calc">
-          Target pro payout: up to <strong>$&mdash;</strong><br />
-          5% Searchlight Fee is only charged on the actual agreed price.
+        <div class="hold-box" id="hold-preview">
+          Pre-authorization hold (5% of your job price): <strong>$—</strong><br />
+          You pay Searchlight, and we pay the crew. Search only starts after this hold clears.
         </div>
 
-        <label for="name">Your Name</label>
-        <input type="text" id="name" placeholder="First &amp; last name" />
+        <label for="zip">5. ZIP code</label>
+        <input type="text" id="zip" placeholder="e.g., 46307" />
 
-        <label for="phone">Phone (Text-friendly)</label>
+        <label for="name">6. Your name</label>
+        <input type="text" id="name" placeholder="First and last name" />
+
+        <label for="phone">7. Best phone number (text-friendly)</label>
         <input type="tel" id="phone" placeholder="(555) 555-5555" />
 
         <div class="row">
-          <button type="button" class="btn btn-secondary" onclick="goStep(2)">&larr; Back</button>
-          <button type="button" class="btn btn-primary" onclick="showPreview()">Preview Request</button>
+          <button type="button" class="btn btn-primary" onclick="goPreauth()">Continue to Pre-Authorization &rarr;</button>
         </div>
       </div>
 
-      <div class="screen" id="step-done">
-        <span class="badge">UI Preview &mdash; Ready to Wire</span>
-        <h2>Request Locked In</h2>
-        <p class="hint">This is what the homeowner sees right after tapping submit.</p>
+      <div class="screen" id="screen-preauth">
+        <span class="badge">Step 2 of 2 &mdash; Pre-Authorization</span>
+        <h2>Authorize 5% hold to start crew search</h2>
+        <p class="hint">
+          Once your pre-authorization clears, our service starts looking for the right crew. You pay Searchlight, and we handle paying the pro.
+        </p>
 
-        <div class="summary-row"><span>Ref #</span><strong id="sum-ref">SL-1042</strong></div>
-        <div class="summary-row"><span>Type</span><strong id="sum-type">&mdash;</strong></div>
-        <div class="summary-row"><span>When</span><strong id="sum-when">&mdash;</strong></div>
-        <div class="summary-row"><span>Max Budget</span><strong id="sum-budget">&mdash;</strong></div>
-        <div class="summary-row"><span>Target Pro Pay</span><strong id="sum-pro">&mdash;</strong></div>
+        <div class="summary-row"><span>Job Type</span><strong id="pre-type">&mdash;</strong></div>
+        <div class="summary-row"><span>Timing</span><strong id="pre-when">&mdash;</strong></div>
+        <div class="summary-row"><span>Your Price</span><strong id="pre-budget">&mdash;</strong></div>
+        <div class="summary-row"><span>5% Pre-Auth Hold</span><strong id="pre-hold">&mdash;</strong></div>
+
+        <label for="card-last4">Card / Payment Reference (Preview)</label>
+        <input type="text" id="card-last4" placeholder="Demo only &mdash; wire Stripe/Square pre-auth" />
 
         <div class="row">
-          <button type="button" class="btn btn-primary" onclick="goStep(1)">Start Over</button>
+          <button type="button" class="btn btn-secondary" onclick="showScreen('screen-request')">&larr; Back</button>
+          <button type="button" class="btn btn-primary" onclick="completePreauth()">Clear Pre-Auth &amp; Start Search</button>
+        </div>
+      </div>
+
+      <div class="screen" id="screen-done">
+        <span class="badge">Pre-Auth Cleared &mdash; Search Active</span>
+        <h2>We are on it</h2>
+        <p class="hint">
+          We will do our best to find someone willing to do the job at your price. We will let you know once we lock someone in to schedule the service.
+        </p>
+
+        <div class="summary-row"><span>Ref #</span><strong>SL-1042</strong></div>
+        <div class="summary-row"><span>Job Type</span><strong id="done-type">&mdash;</strong></div>
+        <div class="summary-row"><span>Timing</span><strong id="done-when">&mdash;</strong></div>
+        <div class="summary-row"><span>Your Price</span><strong id="done-budget">&mdash;</strong></div>
+        <div class="summary-row"><span>5% Hold Authorized</span><strong id="done-hold">&mdash;</strong></div>
+
+        <div class="row">
+          <button type="button" class="btn btn-primary" onclick="showScreen('screen-request')">Start Another Request</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const state = { type: 'Minor', timeframe: 'Soon' };
+    const state = { bucket: 'Minor', when: 'Soonest at my price' };
 
-    function wireGrid(id, key, onSelect) {
-      const grid = document.getElementById(id);
-      grid.querySelectorAll('.opt-btn').forEach(btn => {
+    function wireGroup(id, key, onSelect) {
+      const el = document.getElementById(id);
+      el.querySelectorAll('.opt').forEach(btn => {
         btn.addEventListener('click', () => {
-          grid.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+          el.querySelectorAll('.opt').forEach(b => b.classList.remove('selected'));
           btn.classList.add('selected');
           state[key] = btn.dataset.value;
           if (onSelect) onSelect(state[key]);
@@ -339,50 +275,67 @@
       });
     }
 
-    wireGrid('type-grid', 'type', (val) => {
+    wireGroup('bucket-grid', 'bucket', (val) => {
       document.getElementById('freq-wrap').style.display = val === 'Ongoing' ? 'block' : 'none';
       document.getElementById('budget-label').textContent =
-        val === 'Ongoing' ? 'Max per visit / cycle ($)' : 'Max total budget ($)';
+        val === 'Ongoing' ? '4. Most you will pay per cycle ($)' : '4. Most you will pay ($)';
     });
+    wireGroup('when-grid', 'when');
 
-    wireGrid('time-grid', 'timeframe');
+    const budgetEl = document.getElementById('budget');
+    const holdPreview = document.getElementById('hold-preview');
 
-    const budgetInput = document.getElementById('budget');
-    const calcBox = document.getElementById('calc');
-    budgetInput.addEventListener('input', () => {
-      const val = parseFloat(budgetInput.value);
-      if (val > 0) {
-        const pro = (val / 1.05).toFixed(2);
-        const fee = (val - val / 1.05).toFixed(2);
-        calcBox.innerHTML =
-          `Target pro payout: up to <strong>$${pro}</strong> (includes max $${fee} fee)<br />` +
-          `If a pro quotes lower, your 5% fee drops too.`;
+    function getBudget() {
+      const v = parseFloat(budgetEl.value);
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    }
+
+    budgetEl.addEventListener('input', () => {
+      const v = getBudget();
+      if (v > 0) {
+        const hold = (v * 0.05).toFixed(2);
+        holdPreview.innerHTML =
+          `Pre-authorization hold (5% of your job price): <strong>$${hold}</strong><br />` +
+          `You pay Searchlight, and we pay the crew. Search only starts after this hold clears.`;
       } else {
-        calcBox.innerHTML =
-          `Target pro payout: up to <strong>$&mdash;</strong><br />` +
-          `5% Searchlight Fee is only charged on the actual agreed price.`;
+        holdPreview.innerHTML =
+          `Pre-authorization hold (5% of your job price): <strong>$—</strong><br />` +
+          `You pay Searchlight, and we pay the crew. Search only starts after this hold clears.`;
       }
     });
 
-    function goStep(n) {
+    function showScreen(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(`step-${n}`).classList.add('active');
-      const bars = document.querySelectorAll('.step-bar');
-      bars.forEach((b, i) => b.classList.toggle('active', i < n));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function showPreview() {
-      const val = parseFloat(budgetInput.value) || 0;
-      const typeLabel = state.type === 'Ongoing'
+    function bucketLabel() {
+      return state.bucket === 'Ongoing'
         ? `Ongoing (${document.getElementById('frequency').value})`
-        : state.type;
-      document.getElementById('sum-type').textContent = typeLabel;
-      document.getElementById('sum-when').textContent = state.timeframe;
-      document.getElementById('sum-budget').textContent = val > 0 ? `$${val.toFixed(2)}` : '—';
-      document.getElementById('sum-pro').textContent = val > 0 ? `up to $${(val / 1.05).toFixed(2)}` : '—';
+        : state.bucket;
+    }
 
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById('step-done').classList.add('active');
+    function goPreauth() {
+      const v = getBudget();
+      const hold = v > 0 ? `$${(v * 0.05).toFixed(2)}` : '—';
+      const priceText = v > 0 ? `$${v.toFixed(2)}` : '—';
+      document.getElementById('pre-type').textContent = bucketLabel();
+      document.getElementById('pre-when').textContent = state.when;
+      document.getElementById('pre-budget').textContent = priceText;
+      document.getElementById('pre-hold').textContent = hold;
+      showScreen('screen-preauth');
+    }
+
+    function completePreauth() {
+      const v = getBudget();
+      const hold = v > 0 ? `$${(v * 0.05).toFixed(2)}` : '—';
+      const priceText = v > 0 ? `$${v.toFixed(2)}` : '—';
+      document.getElementById('done-type').textContent = bucketLabel();
+      document.getElementById('done-when').textContent = state.when;
+      document.getElementById('done-budget').textContent = priceText;
+      document.getElementById('done-hold').textContent = hold;
+      showScreen('screen-done');
     }
   </script>
 </body>
