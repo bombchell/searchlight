@@ -6,6 +6,23 @@
   <title>Searchlight</title>
   <style>
     :root {
+      --bg: #0f0f11;
+      --card: #18181c;
+      --border: #2c2c35;
+      --text: #f5f5f7;
+      --muted: #a1a1ad;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #111114;
+      --soft: #131317;
+      --selected-bg: rgba(245, 158, 11, 0.14);
+      --ok-bg: rgba(52, 211, 153, 0.14);
+      --ok-text: #6ee7b7;
+      --err-text: #fca5a5;
+      --secondary-bg: #27272f;
+      --secondary-text: #f5f5f7;
+    }
+    body.light {
       --bg: #f4f4f0;
       --card: #ffffff;
       --border: #d8d8d0;
@@ -13,9 +30,14 @@
       --muted: #555560;
       --accent: #f59e0b;
       --accent-hover: #d97706;
+      --accent-text: #111114;
       --soft: #fafaf7;
+      --selected-bg: #fffbeb;
       --ok-bg: #e8f5ee;
       --ok-text: #14532d;
+      --err-text: #b91c1c;
+      --secondary-bg: #e8e8e2;
+      --secondary-text: #111114;
     }
     * { box-sizing: border-box; }
     body {
@@ -24,12 +46,19 @@
       background: var(--bg);
       color: var(--text);
       padding: 1rem;
+      transition: background 0.2s ease, color 0.2s ease;
     }
     .app {
       max-width: 520px;
       margin: 0.5rem auto 2.5rem;
     }
     header { margin-bottom: 1rem; }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
     .brand {
       font-size: 1.55rem;
       font-weight: 800;
@@ -44,8 +73,18 @@
       background: var(--accent);
       display: inline-block;
     }
+    .theme-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .tagline {
-      margin: 0.35rem 0 0;
+      margin: 0.4rem 0 0;
       color: var(--muted);
       font-size: 0.98rem;
       line-height: 1.45;
@@ -67,7 +106,7 @@
       border: 2px solid var(--border);
       border-radius: 16px;
       padding: 1.35rem 1.2rem;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
     }
     .screen { display: none; }
     .screen.active { display: block; }
@@ -92,29 +131,23 @@
     }
     .opt.selected {
       border-color: var(--accent-hover);
-      background: #fffbeb;
+      background: var(--selected-bg);
     }
     .opt strong { display: block; font-size: 1.05rem; }
     .opt small { display: block; color: var(--muted); font-size: 0.88rem; margin-top: 0.15rem; }
-    .opt.compact { padding: 0.7rem 0.9rem; background: #f2f2ee; }
+    .opt.compact { padding: 0.7rem 0.9rem; opacity: 0.95; }
     input, select, textarea {
       width: 100%;
       padding: 0.85rem 0.9rem;
       border: 2px solid var(--border);
       border-radius: 10px;
       font-size: 1.05rem;
-      background: #fff;
+      background: var(--soft);
       color: var(--text);
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-hover); }
-    .hold-box {
-      margin-top: 0.65rem;
-      padding: 0.8rem 0.95rem;
-      border-radius: 10px;
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      font-size: 0.95rem;
-      line-height: 1.45;
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-hover);
     }
     .row { display: flex; gap: 0.6rem; margin-top: 1.25rem; }
     .btn {
@@ -126,8 +159,16 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-primary { background: var(--accent); border-color: var(--accent-hover); color: #111; }
-    .btn-secondary { background: #e8e8e2; color: #111; flex: 0.42; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent-hover);
+      color: var(--accent-text);
+    }
+    .btn-secondary {
+      background: var(--secondary-bg);
+      color: var(--secondary-text);
+      flex: 0.42;
+    }
     .summary-row {
       display: flex;
       justify-content: space-between;
@@ -147,19 +188,29 @@
       border-radius: 999px;
       margin-bottom: 0.6rem;
     }
+    .err-msg {
+      margin-top: 0.75rem;
+      color: var(--err-text);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
     .status-msg {
       margin-top: 0.75rem;
-      font-size: 0.92rem;
-      color: var(--muted);
+      font-size: 0.95rem;
+      color: var(--ok-text);
+      font-weight: 700;
     }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <div class="brand"><span class="dot"></span> Searchlight</div>
+      <div class="top-bar">
+        <div class="brand"><span class="dot"></span> Searchlight</div>
+        <button type="button" class="theme-btn" id="theme-toggle" onclick="toggleTheme()">Mode</button>
+      </div>
       <p class="tagline">
-        We will do our best to find someone willing to do the job at your price. We will let you know once we lock someone in to schedule the service.
+        We will do our best to find someone willing to do the job at your price. We will let you know once we lock someone in to schedule the service. You pay us, then we pay them.
       </p>
     </header>
 
@@ -170,12 +221,11 @@
     </div>
 
     <div class="card">
-      <!-- Page 1: Request -->
       <div class="screen active" id="screen-request">
         <h1>What do you need done?</h1>
-        <p class="hint">Pick the bucket that fits, set your top price, and tell us how to reach you.</p>
+        <p class="hint">Pick the bucket that fits, set your top price, and tell us how to reach you. You pay us, then we pay them.</p>
 
-        <label>1. Job type</label>
+        <label>1. Job type *</label>
         <div class="grid" id="bucket-grid">
           <button type="button" class="opt selected" data-value="Minor">
             <strong>Minor ($1,000 or below)</strong>
@@ -192,18 +242,18 @@
         </div>
 
         <div id="freq-wrap" style="display:none;">
-          <label for="frequency">How often?</label>
-          <select id="frequency">
+          <label for="frequency">How often? *</label>
+          <select id="frequency" required>
             <option value="Daily">Daily</option>
             <option value="Weekly">Weekly</option>
             <option value="Yearly">Yearly</option>
           </select>
         </div>
 
-        <label for="job">2. Describe the job</label>
-        <textarea id="job" rows="2" placeholder="e.g., Plow 2-car driveway or replace kitchen faucet"></textarea>
+        <label for="job">2. Describe the job *</label>
+        <textarea id="job" rows="2" required placeholder="e.g., Plow 2-car driveway or replace kitchen faucet"></textarea>
 
-        <label>3. Timing</label>
+        <label>3. Timing *</label>
         <div class="grid" id="when-grid">
           <button type="button" class="opt" data-value="Now">
             <strong>Now</strong>
@@ -222,73 +272,67 @@
         <label for="deadline-note">Day or note (optional)</label>
         <input type="text" id="deadline-note" placeholder="e.g., Before Monday morning" />
 
-        <label for="budget" id="budget-label">4. Most you will pay ($)</label>
-        <input type="number" id="budget" min="20" step="1" placeholder="1000" />
-        <div class="hold-box" id="hold-preview">
-          Pre-authorization hold (5% of your job price): <strong>$—</strong><br />
-          You pay Searchlight, and we pay the crew. Search only starts after this hold clears.
-        </div>
+        <label for="budget" id="budget-label">4. Most you will pay ($) *</label>
+        <input type="number" id="budget" min="20" step="1" required placeholder="1000" />
 
-        <label for="zip">5. ZIP code</label>
-        <input type="text" id="zip" placeholder="e.g., 46307" />
+        <label for="zip">5. ZIP code *</label>
+        <input type="text" id="zip" required placeholder="e.g., 46307" />
 
-        <label for="name">6. Your name</label>
-        <input type="text" id="name" placeholder="First and last name" />
+        <label for="name">6. Your name *</label>
+        <input type="text" id="name" required placeholder="First and last name" />
 
-        <label for="phone">7. Best phone number (text-friendly)</label>
-        <input type="tel" id="phone" placeholder="(555) 555-5555" />
+        <label for="phone">7. Best phone number (text-friendly) *</label>
+        <input type="tel" id="phone" required placeholder="(555) 555-5555" />
 
+        <div class="err-msg" id="step1-err"></div>
         <div class="row">
-          <button type="button" class="btn btn-primary" onclick="goPreauth()">Next: 5% Pre-Authorization &rarr;</button>
+          <button type="button" class="btn btn-primary" onclick="goStep2()">Next: Review Request &rarr;</button>
         </div>
       </div>
 
-      <!-- Page 2: 5% Pre-Authorization -->
-      <div class="screen" id="screen-preauth">
-        <span class="badge">Page 2 of 3 &mdash; Pre-Authorization</span>
-        <h2>Authorize 5% hold to start crew search</h2>
+      <div class="screen" id="screen-review">
+        <span class="badge">Page 2 of 3 &mdash; Review</span>
+        <h2>Confirm your request details</h2>
         <p class="hint">
-          Once your pre-authorization clears, our service starts looking for the right crew. You pay Searchlight, and we handle paying the pro.
+          Once we lock someone in, we will let you know to schedule the service. You pay us, then we pay them.
         </p>
 
-        <div class="summary-row"><span>Job Type</span><strong id="pre-type">&mdash;</strong></div>
-        <div class="summary-row"><span>Timing</span><strong id="pre-when">&mdash;</strong></div>
-        <div class="summary-row"><span>Your Price</span><strong id="pre-budget">&mdash;</strong></div>
-        <div class="summary-row"><span>5% Pre-Auth Hold</span><strong id="pre-hold">&mdash;</strong></div>
-
-        <label for="auth-ref">Pre-Auth Card / Reference (Preview)</label>
-        <input type="text" id="auth-ref" placeholder="Demo only &mdash; wire Stripe/Square pre-auth" />
+        <div class="summary-row"><span>Job Type</span><strong id="rev-type">&mdash;</strong></div>
+        <div class="summary-row"><span>Timing</span><strong id="rev-when">&mdash;</strong></div>
+        <div class="summary-row"><span>Your Price</span><strong id="rev-budget">&mdash;</strong></div>
+        <div class="summary-row"><span>ZIP</span><strong id="rev-zip">&mdash;</strong></div>
+        <div class="summary-row"><span>Contact</span><strong id="rev-contact">&mdash;</strong></div>
 
         <div class="row">
           <button type="button" class="btn btn-secondary" onclick="goStep(0)">&larr; Back</button>
-          <button type="button" class="btn btn-primary" onclick="goPayment()">Next: Payment &amp; Confirmation &rarr;</button>
+          <button type="button" class="btn btn-primary" onclick="goStep3()">Next: Payment &amp; Confirmation &rarr;</button>
         </div>
       </div>
 
-      <!-- Page 3: Payment & Confirmation -->
       <div class="screen" id="screen-payment">
         <span class="badge">Page 3 of 3 &mdash; Payment &amp; Confirmation</span>
         <h2>Payment &amp; search confirmation</h2>
         <p class="hint">
-          We will do our best to find someone willing to do the job at your price. We will let you know once we lock someone in to schedule the service.
+          We will do our best to find someone willing to do the job at your price. We will let you know once we lock someone in to schedule the service. You pay us, then we pay them.
         </p>
 
         <div class="summary-row"><span>Ref #</span><strong>SL-1042</strong></div>
         <div class="summary-row"><span>Job Type</span><strong id="pay-type">&mdash;</strong></div>
         <div class="summary-row"><span>Timing</span><strong id="pay-when">&mdash;</strong></div>
         <div class="summary-row"><span>Your Job Price</span><strong id="pay-budget">&mdash;</strong></div>
-        <div class="summary-row"><span>5% Pre-Auth Hold</span><strong id="pay-hold">&mdash;</strong></div>
 
-        <label for="pay-method">Payment method for Searchlight</label>
-        <select id="pay-method">
-          <option value="Card on file (5% hold active)">Card on file (5% hold active)</option>
+        <label for="pay-method">Payment method *</label>
+        <select id="pay-method" required>
+          <option value="">Select a payment method</option>
+          <option value="Card on file">Card on file</option>
           <option value="ACH / Bank transfer">ACH / Bank transfer</option>
           <option value="Invoice after crew locks in">Invoice after crew locks in</option>
         </select>
 
         <label for="pay-notes">Billing / scheduling notes (optional)</label>
-        <input type="text" id="pay-notes" placeholder="e.g., Gate code or call before charging" />
+        <input type="text" id="pay-notes" placeholder="e.g., Gate code or call before paying" />
 
+        <div class="err-msg" id="step3-err"></div>
         <div class="row">
           <button type="button" class="btn btn-secondary" onclick="goStep(1)">&larr; Back</button>
           <button type="button" class="btn btn-primary" onclick="confirmRequest()">Confirm &amp; Start Search</button>
@@ -300,7 +344,26 @@
 
   <script>
     const state = { bucket: 'Minor', when: 'Soonest at my price' };
-    const screens = ['screen-request', 'screen-preauth', 'screen-payment'];
+    const screens = ['screen-request', 'screen-review', 'screen-payment'];
+
+    function isDaytime() {
+      const h = new Date().getHours();
+      return h >= 6 && h < 18;
+    }
+
+    function applyTheme(mode) {
+      const useLight = mode === 'light';
+      document.body.classList.toggle('light', useLight);
+      document.getElementById('theme-toggle').textContent = useLight ? 'Night Mode' : 'Day Mode';
+    }
+
+    function toggleTheme() {
+      const next = document.body.classList.contains('light') ? 'dark' : 'light';
+      sessionStorage.setItem('sl_theme', next);
+      applyTheme(next);
+    }
+
+    applyTheme(sessionStorage.getItem('sl_theme') || (isDaytime() ? 'light' : 'dark'));
 
     function goStep(index) {
       screens.forEach((id, i) => {
@@ -327,25 +390,9 @@
     wireGroup('bucket-grid', 'bucket', (val) => {
       document.getElementById('freq-wrap').style.display = val === 'Ongoing' ? 'block' : 'none';
       document.getElementById('budget-label').textContent =
-        val === 'Ongoing' ? '4. Most you will pay per cycle ($)' : '4. Most you will pay ($)';
+        val === 'Ongoing' ? '4. Most you will pay per cycle ($) *' : '4. Most you will pay ($) *';
     });
     wireGroup('when-grid', 'when');
-
-    const budgetEl = document.getElementById('budget');
-    const holdPreview = document.getElementById('hold-preview');
-
-    function getBudget() {
-      const v = parseFloat(budgetEl.value);
-      return Number.isFinite(v) && v > 0 ? v : 0;
-    }
-
-    budgetEl.addEventListener('input', () => {
-      const v = getBudget();
-      const holdText = v > 0 ? `$${(v * 0.05).toFixed(2)}` : '$—';
-      holdPreview.innerHTML =
-        `Pre-authorization hold (5% of your job price): <strong>${holdText}</strong><br />` +
-        `You pay Searchlight, and we pay the crew. Search only starts after this hold clears.`;
-    });
 
     function bucketLabel() {
       return state.bucket === 'Ongoing'
@@ -353,31 +400,46 @@
         : state.bucket;
     }
 
-    function goPreauth() {
-      const v = getBudget();
-      const hold = v > 0 ? `$${(v * 0.05).toFixed(2)}` : '—';
-      const priceText = v > 0 ? `$${v.toFixed(2)}` : '—';
-      document.getElementById('pre-type').textContent = bucketLabel();
-      document.getElementById('pre-when').textContent = state.when;
-      document.getElementById('pre-budget').textContent = priceText;
-      document.getElementById('pre-hold').textContent = hold;
+    function goStep2() {
+      const job = document.getElementById('job').value.trim();
+      const budget = parseFloat(document.getElementById('budget').value);
+      const zip = document.getElementById('zip').value.trim();
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const err = document.getElementById('step1-err');
+
+      if (!job || !Number.isFinite(budget) || budget <= 0 || !zip || !name || !phone) {
+        err.textContent = 'Please fill out all required fields (*) before continuing.';
+        return;
+      }
+      err.textContent = '';
+
+      document.getElementById('rev-type').textContent = bucketLabel();
+      document.getElementById('rev-when').textContent = state.when;
+      document.getElementById('rev-budget').textContent = `$${budget.toFixed(2)}`;
+      document.getElementById('rev-zip').textContent = zip;
+      document.getElementById('rev-contact').textContent = `${name} · ${phone}`;
       goStep(1);
     }
 
-    function goPayment() {
-      const v = getBudget();
-      const hold = v > 0 ? `$${(v * 0.05).toFixed(2)}` : '—';
-      const priceText = v > 0 ? `$${v.toFixed(2)}` : '—';
+    function goStep3() {
+      const budget = parseFloat(document.getElementById('budget').value);
       document.getElementById('pay-type').textContent = bucketLabel();
       document.getElementById('pay-when').textContent = state.when;
-      document.getElementById('pay-budget').textContent = priceText;
-      document.getElementById('pay-hold').textContent = hold;
+      document.getElementById('pay-budget').textContent = `$${budget.toFixed(2)}`;
+      document.getElementById('step3-err').textContent = '';
       document.getElementById('confirm-status').textContent = '';
       goStep(2);
     }
 
     function confirmRequest() {
       const method = document.getElementById('pay-method').value;
+      const err = document.getElementById('step3-err');
+      if (!method) {
+        err.textContent = 'Please pick a payment method to confirm.';
+        return;
+      }
+      err.textContent = '';
       document.getElementById('confirm-status').textContent =
         `Confirmed (SL-1042) via ${method}. Search is active — we will text you once a crew locks in.`;
     }
