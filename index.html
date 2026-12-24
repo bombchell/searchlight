@@ -1,444 +1,496 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Searchlight</title>
-    <style>
-      :root {
-        --bg: #0f0f11;
-        --card: #18181c;
-        --border: #2c2c35;
-        --text: #f5f5f7;
-        --muted: #a1a1ad;
-        --accent: #f59e0b;
-        --accent-hover: #d97706;
-        --accent-text: #111114;
-        --soft: #131317;
-        --selected-bg: rgba(245, 158, 11, 0.14);
-        --ok-bg: rgba(52, 211, 153, 0.14);
-        --ok-text: #6ee7b7;
-        --err-text: #fca5a5;
-        --secondary-bg: #27272f;
-        --secondary-text: #f5f5f7;
-      }
-      body.day {
-        --bg: #f6f7f9;
-        --card: #ffffff;
-        --border: #d4d7dd;
-        --text: #16181d;
-        --muted: #5a606c;
-        --accent: #d97706;
-        --accent-hover: #b45309;
-        --accent-text: #ffffff;
-        --soft: #f0f2f5;
-        --selected-bg: rgba(217, 119, 6, 0.1);
-        --ok-bg: rgba(16, 185, 129, 0.12);
-        --ok-text: #065f46;
-        --err-text: #b91c1c;
-        --secondary-bg: #e5e7eb;
-        --secondary-text: #16181d;
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-        transition: background 0.2s, color 0.2s;
-      }
-      .card {
-        width: 100%;
-        max-width: 540px;
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 2rem;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
-      }
-      .topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        margin-bottom: 0.75rem;
-      }
-      .brand {
-        font-size: 1.35rem;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-      }
-      .theme-toggle {
-        background: var(--soft);
-        color: var(--text);
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        padding: 0.35rem 0.75rem;
-        font-size: 0.85rem;
-        cursor: pointer;
-      }
-      h1 {
-        font-size: 1.65rem;
-        line-height: 1.25;
-        margin: 0 0 0.5rem;
-      }
-      .tagline {
-        color: var(--muted);
-        font-size: 1.02rem;
-        line-height: 1.45;
-        margin: 0 0 1.4rem;
-      }
-      .steps {
-        display: flex;
-        gap: 0.5rem;
-        margin-bottom: 1.4rem;
-      }
-      .step-pill {
-        flex: 1;
-        text-align: center;
-        font-size: 0.8rem;
-        font-weight: 600;
-        padding: 0.4rem 0.5rem;
-        border-radius: 999px;
-        background: var(--soft);
-        color: var(--muted);
-        border: 1px solid var(--border);
-      }
-      .step-pill.active {
-        background: var(--selected-bg);
-        color: var(--accent);
-        border-color: var(--accent);
-      }
-      label {
-        display: block;
-        font-size: 0.95rem;
-        font-weight: 600;
-        margin: 1rem 0 0.4rem;
-      }
-      .choices {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.55rem;
-      }
-      .choice {
-        background: var(--soft);
-        color: var(--text);
-        border: 2px solid var(--border);
-        border-radius: 10px;
-        padding: 0.7rem 0.75rem;
-        font-size: 0.95rem;
-        font-weight: 600;
-        text-align: left;
-        cursor: pointer;
-      }
-      .choice.selected {
-        border-color: var(--accent);
-        background: var(--selected-bg);
-      }
-      input, select, textarea {
-        width: 100%;
-        padding: 0.75rem 0.85rem;
-        border: 2px solid var(--border);
-        border-radius: 10px;
-        font-size: 1.05rem;
-        background: var(--soft);
-        color: var(--text);
-      }
-      input:focus, select:focus, textarea:focus {
-        outline: none;
-        border-color: var(--accent-hover);
-      }
-      .row { display: flex; gap: 0.6rem; margin-top: 1.25rem; }
-      .btn {
-        flex: 1;
-        padding: 0.95rem;
-        border-radius: 12px;
-        border: 2px solid transparent;
-        font-size: 1.05rem;
-        font-weight: 800;
-        cursor: pointer;
-      }
-      .btn-primary {
-        background: var(--accent);
-        border-color: var(--accent-hover);
-        color: var(--accent-text);
-      }
-      .btn-secondary {
-        background: var(--secondary-bg);
-        color: var(--secondary-text);
-        flex: 0.42;
-      }
-      .summary-row {
-        display: flex;
-        justify-content: space-between;
-        padding: 0.55rem 0;
-        border-bottom: 1px solid var(--border);
-        font-size: 0.98rem;
-      }
-      .summary-row:last-child { border-bottom: none; }
-      .summary-row span { color: var(--muted); }
-      .note {
-        background: var(--soft);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 0.85rem;
-        font-size: 0.95rem;
-        line-height: 1.45;
-        margin: 1rem 0;
-      }
-      .err {
-        color: var(--err-text);
-        font-size: 0.92rem;
-        font-weight: 600;
-        margin-top: 0.75rem;
-        min-height: 1.2em;
-      }
-      .screen { display: none; }
-      .screen.active { display: block; }
-      .ok-badge {
-        display: inline-block;
-        background: var(--ok-bg);
-        color: var(--ok-text);
-        font-weight: 700;
-        padding: 0.35rem 0.75rem;
-        border-radius: 999px;
-        font-size: 0.9rem;
-        margin-bottom: 0.75rem;
-      }
-    </style>
-  </head>
-  <body>
-    <main class="card">
-      <div class="topbar">
-        <div class="brand">Searchlight</div>
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle day or night theme">
-          🌙 Night
-        </button>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Searchlight</title>
+  <style>
+    :root {
+      --bg: #0f0f11;
+      --card: #18181c;
+      --border: #2c2c35;
+      --text: #f5f5f7;
+      --muted: #a1a1ad;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #111114;
+      --soft: #131317;
+      --selected-bg: rgba(245, 158, 11, 0.14);
+      --ok-bg: rgba(52, 211, 153, 0.14);
+      --ok-text: #6ee7b7;
+      --err-text: #fca5a5;
+      --secondary-bg: #27272f;
+      --secondary-text: #f5f5f7;
+    }
+    body.light {
+      --bg: #f4f4f0;
+      --card: #ffffff;
+      --border: #d8d8d0;
+      --text: #16161a;
+      --muted: #555560;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-text: #111114;
+      --soft: #fafaf7;
+      --selected-bg: #fffbeb;
+      --ok-bg: #e8f5ee;
+      --ok-text: #14532d;
+      --err-text: #b91c1c;
+      --secondary-bg: #e8e8e2;
+      --secondary-text: #111114;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 1rem;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .app {
+      max-width: 520px;
+      margin: 0.5rem auto 2.5rem;
+    }
+    header { margin-bottom: 1rem; }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand {
+      font-size: 1.55rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .theme-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tagline {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+    .steps {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.85rem;
+    }
+    .step-bar {
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--border);
+    }
+    .step-bar.active { background: var(--accent-hover); }
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 1.35rem 1.2rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    h1, h2 { margin: 0 0 0.35rem; font-size: 1.35rem; line-height: 1.2; }
+    .hint { margin: 0 0 1rem; color: var(--muted); font-size: 0.95rem; line-height: 1.45; }
+    label {
+      display: block;
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 1rem 0 0.35rem;
+    }
+    .grid { display: flex; flex-direction: column; gap: 0.6rem; }
+    .opt {
+      width: 100%;
+      text-align: left;
+      background: var(--soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .opt.selected {
+      border-color: var(--accent-hover);
+      background: var(--selected-bg);
+    }
+    .opt strong { display: block; font-size: 1.05rem; }
+    .opt small { display: block; color: var(--muted); font-size: 0.88rem; margin-top: 0.15rem; }
+    .opt.compact { padding: 0.7rem 0.9rem; opacity: 0.95; }
+    input, select {
+      width: 100%;
+      padding: 0.85rem 0.9rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1.05rem;
+      background: var(--soft);
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent-hover);
+    }
+    .row { display: flex; gap: 0.6rem; margin-top: 1.25rem; }
+    .btn {
+      flex: 1;
+      padding: 0.95rem;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent-hover);
+      color: var(--accent-text);
+    }
+    .btn-secondary {
+      background: var(--secondary-bg);
+      color: var(--secondary-text);
+      flex: 0.42;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.96rem;
+    }
+    .summary-row span { color: var(--muted); }
+    .badge {
+      display: inline-block;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+    }
+    .err-msg {
+      margin-top: 0.75rem;
+      color: var(--err-text);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .status-msg {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      color: var(--ok-text);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="top-bar">
+        <div class="brand"><span class="dot"></span> Searchlight</div>
+        <button type="button" class="theme-btn" id="theme-toggle" onclick="toggleTheme()">Mode</button>
       </div>
-      <div class="steps">
-        <div class="step-pill active" data-step="0">1. Request</div>
-        <div class="step-pill" data-step="1">2. Review &amp; Pay</div>
-        <div class="step-pill" data-step="2">3. Confirmed</div>
-      </div>
+      <p class="tagline">
+        We will do our best to find someone willing to do the job at your price. We will let you know once we lock someone in to schedule the service. You pay us, then we pay them.
+      </p>
+    </header>
 
-      <!-- SCREEN 1: REQUEST -->
-      <section class="screen active" id="screen-0">
-        <h1>What do you need done, and what's your price?</h1>
-        <p class="tagline">
-          We'll do our best to find someone willing to do the job at your price. We'll let you know once we locate someone.
-        </p>
+    <div class="steps" id="progress">
+      <div class="step-bar active"></div>
+      <div class="step-bar"></div>
+      <div class="step-bar"></div>
+    </div>
 
-        <label>1. What kind of job is it? *</label>
-        <div class="choices" id="bucket-choices">
-          <button type="button" class="choice selected" data-bucket="home">🏠 Home &amp; Yard</button>
-          <button type="button" class="choice" data-bucket="snow">❄️ Snow &amp; Storm</button>
-          <button type="button" class="choice" data-bucket="errand">🚗 Errands &amp; Moving</button>
-          <button type="button" class="choice" data-bucket="other">🔧 Other</button>
+    <div class="card">
+      <div class="screen active" id="screen-request">
+        <h1>What do you need done?</h1>
+        <p class="hint">Pick the bucket that fits, choose the matching service, set your top price, and tell us how to reach you. You pay us, then we pay them.</p>
+
+        <label>1. Job type *</label>
+        <div class="grid" id="bucket-grid">
+          <button type="button" class="opt selected" data-value="Minor">
+            <strong>Minor ($1,000 or below)</strong>
+            <small>Routine &amp; minor upkeep</small>
+          </button>
+          <button type="button" class="opt" data-value="Major">
+            <strong>Major (up to a week to finish)</strong>
+            <small>Mid-term updates &amp; bigger replacements</small>
+          </button>
+          <button type="button" class="opt" data-value="Ongoing">
+            <strong>Ongoing (Daily, Weekly, and/or Yearly)</strong>
+            <small>Recurring care &amp; scheduled replacements</small>
+          </button>
+        </div>
+
+        <div id="freq-wrap" style="display:none;">
+          <label for="frequency">How often? *</label>
+          <select id="frequency" required>
+            <option value="Daily">Daily</option>
+            <option value="Weekly">Weekly</option>
+            <option value="Yearly">Yearly</option>
+          </select>
         </div>
 
         <label for="job">2. Select a service item *</label>
-        <select id="job" required>
-          <option value="">Choose a service item...</option>
-          <optgroup label="Routine / Minor">
-            <option value="Caulking &amp; Grout">Caulking &amp; Grout</option>
-            <option value="Weatherstripping &amp; Seals">Weatherstripping &amp; Seals</option>
-            <option value="Plumbing Wear Items">Plumbing Wear Items</option>
-            <option value="Exterior Wood Protection">Exterior Wood Protection</option>
-            <option value="Minor Interior Patching">Minor Interior Patching</option>
-            <option value="Mechanical Servicing">Mechanical Servicing</option>
-          </optgroup>
-          <optgroup label="Mid-Term Replacements &amp; Updates (Years 5–10)">
-            <option value="Safety Detectors">Safety Detectors</option>
-            <option value="Exterior Painting">Exterior Painting</option>
-            <option value="Interior Repainting">Interior Repainting</option>
-            <option value="Smaller Appliances &amp; Fixtures">Smaller Appliances &amp; Fixtures</option>
-            <option value="Water Heater (Tank Models)">Water Heater (Tank Models)</option>
-            <option value="Garage Door Hardware">Garage Door Hardware</option>
-          </optgroup>
-          <optgroup label="Major First-Cycle Replacements (Years 10–15)">
-            <option value="Garage Door Opener">Garage Door Opener</option>
-            <option value="Major Kitchen Appliances">Major Kitchen Appliances</option>
-            <option value="Kitchen &amp; Bath Faucets">Kitchen &amp; Bath Faucets</option>
-            <option value="HVAC Components">HVAC Components</option>
-            <option value="Roof Repairs &amp; Early Evaluation">Roof Repairs &amp; Early Evaluation</option>
-            <option value="Driveway &amp; Masonry">Driveway &amp; Masonry</option>
-          </optgroup>
-        </select>
+        <select id="job" required></select>
 
-        <label>3. When do you need it? *</label>
-        <div class="choices" id="when-choices">
-          <button type="button" class="choice selected" data-when="Today">Today</button>
-          <button type="button" class="choice" data-when="This week">This week</button>
-          <button type="button" class="choice" data-when="This month">This month</button>
-          <button type="button" class="choice" data-when="Flexible">Flexible</button>
+        <label>3. Timing *</label>
+        <div class="grid" id="when-grid">
+          <button type="button" class="opt" data-value="Now">
+            <strong>Now</strong>
+            <small>Emergency / today</small>
+          </button>
+          <button type="button" class="opt" data-value="Soon">
+            <strong>Soon</strong>
+            <small>Within a few days or a specific day</small>
+          </button>
+          <button type="button" class="opt compact selected" data-value="Soonest at my price">
+            <strong>Soonest at my price</strong>
+            <small>Default: we wait until a crew accepts your number</small>
+          </button>
         </div>
 
-        <label for="budget">4. Your price (USD) *</label>
-        <input id="budget" type="number" min="1" step="1" required placeholder="e.g., 75" />
+        <label for="deadline-note">Day or note (optional)</label>
+        <input type="text" id="deadline-note" placeholder="e.g., Before Monday morning" />
+
+        <label for="budget" id="budget-label">4. Most you will pay ($) *</label>
+        <input type="number" id="budget" min="20" step="1" required placeholder="1000" />
 
         <label for="zip">5. ZIP code *</label>
-        <input id="zip" type="text" required placeholder="e.g., 46307" />
+        <input type="text" id="zip" required placeholder="e.g., 46307" />
 
         <label for="name">6. Your name *</label>
-        <input id="name" type="text" required placeholder="First and last name" />
+        <input type="text" id="name" required placeholder="First and last name" />
 
-        <label for="phone">7. Best phone or email *</label>
-        <input id="phone" type="text" required placeholder="So we can let you know" />
+        <label for="phone">7. Best phone number (text-friendly) *</label>
+        <input type="tel" id="phone" required placeholder="(555) 555-5555" />
 
-        <div class="err" id="step1-err"></div>
+        <div class="err-msg" id="step1-err"></div>
         <div class="row">
-          <button type="button" class="btn btn-primary" onclick="goStep2()">Continue to Review &amp; Pay &rarr;</button>
+          <button type="button" class="btn btn-primary" onclick="goStep2()">Next: Review Request &rarr;</button>
         </div>
-      </section>
+      </div>
 
-      <!-- SCREEN 2: REVIEW & PAY -->
-      <section class="screen" id="screen-1">
-        <h1>Review &amp; pay</h1>
-        <p class="tagline">You pay us, then we pay them.</p>
+      <div class="screen" id="screen-review">
+        <span class="badge">Page 2 of 3 &mdash; Review</span>
+        <h2>Confirm your request details</h2>
+        <p class="hint">
+          Once we lock someone in, we will let you know to schedule the service. You pay us, then we pay them.
+        </p>
 
-        <div class="note">
-          <div class="summary-row"><span>Category</span><strong id="rev-type"></strong></div>
-          <div class="summary-row"><span>When</span><strong id="rev-when"></strong></div>
-          <div class="summary-row"><span>Your price</span><strong id="rev-budget"></strong></div>
-          <div class="summary-row"><span>ZIP</span><strong id="rev-zip"></strong></div>
-          <div class="summary-row"><span>Contact</span><strong id="rev-contact"></strong></div>
+        <div class="summary-row"><span>Job Type</span><strong id="rev-type">&mdash;</strong></div>
+        <div class="summary-row"><span>Service</span><strong id="rev-job">&mdash;</strong></div>
+        <div class="summary-row"><span>Timing</span><strong id="rev-when">&mdash;</strong></div>
+        <div class="summary-row"><span>Your Price</span><strong id="rev-budget">&mdash;</strong></div>
+        <div class="summary-row"><span>ZIP</span><strong id="rev-zip">&mdash;</strong></div>
+        <div class="summary-row"><span>Contact</span><strong id="rev-contact">&mdash;</strong></div>
+
+        <div class="row">
+          <button type="button" class="btn btn-secondary" onclick="goStep(0)">&larr; Back</button>
+          <button type="button" class="btn btn-primary" onclick="goStep3()">Next: Payment &amp; Confirmation &rarr;</button>
         </div>
+      </div>
+
+      <div class="screen" id="screen-payment">
+        <span class="badge">Page 3 of 3 &mdash; Payment &amp; Confirmation</span>
+        <h2>Payment &amp; search confirmation</h2>
+        <p class="hint">
+          We will do our best to find someone willing to do the job at your price. We will let you know once we lock someone in to schedule the service. You pay us, then we pay them.
+        </p>
+
+        <div class="summary-row"><span>Ref #</span><strong>SL-1042</strong></div>
+        <div class="summary-row"><span>Job Type</span><strong id="pay-type">&mdash;</strong></div>
+        <div class="summary-row"><span>Service</span><strong id="pay-job">&mdash;</strong></div>
+        <div class="summary-row"><span>Timing</span><strong id="pay-when">&mdash;</strong></div>
+        <div class="summary-row"><span>Your Job Price</span><strong id="pay-budget">&mdash;</strong></div>
 
         <label for="pay-method">Payment method *</label>
         <select id="pay-method" required>
-          <option value="">Choose one...</option>
-          <option value="Card">Credit or Debit Card</option>
-          <option value="Apple Pay / Google Pay">Apple Pay / Google Pay</option>
-          <option value="Bank (ACH)">Bank Account (ACH)</option>
+          <option value="">Select a payment method</option>
+          <option value="Card on file">Card on file</option>
+          <option value="ACH / Bank transfer">ACH / Bank transfer</option>
+          <option value="Invoice after crew locks in">Invoice after crew locks in</option>
         </select>
 
-        <label for="pay-note">Billing ZIP *</label>
-        <input id="pay-zip" type="text" required placeholder="e.g., 46307" />
+        <label for="pay-notes">Billing / scheduling notes (optional)</label>
+        <input type="text" id="pay-notes" placeholder="e.g., Gate code or call before paying" />
 
-        <div class="err" id="step2-err"></div>
+        <div class="err-msg" id="step3-err"></div>
         <div class="row">
-          <button type="button" class="btn btn-secondary" onclick="goStep(0)">&larr; Back</button>
-          <button type="button" class="btn btn-primary" onclick="goStep3()">Pay &amp; Submit Request</button>
+          <button type="button" class="btn btn-secondary" onclick="goStep(1)">&larr; Back</button>
+          <button type="button" class="btn btn-primary" onclick="confirmRequest()">Confirm &amp; Start Search</button>
         </div>
-      </section>
+        <div class="status-msg" id="confirm-status"></div>
+      </div>
+    </div>
+  </div>
 
-      <!-- SCREEN 3: CONFIRMATION -->
-      <section class="screen" id="screen-2">
-        <span class="ok-badge">&#10003; Payment authorized &amp; request received</span>
-        <h1>We're on it.</h1>
-        <p class="tagline">
-          We'll do our best to find someone willing to do the job at your price. We'll let you know once we locate someone.
-        </p>
-        <div class="note">
-          <div class="summary-row"><span>Request ID</span><strong id="conf-id"></strong></div>
-          <div class="summary-row"><span>Authorized amount</span><strong id="conf-amt"></strong></div>
-          <div class="summary-row"><span>Payment method</span><strong id="conf-pay"></strong></div>
-          <div class="summary-row"><span>Status</span><strong>Searching for a match</strong></div>
-        </div>
-        <div class="row">
-          <button type="button" class="btn btn-primary" onclick="resetAll()">Start Another Request</button>
-        </div>
-      </section>
-    </main>
+  <script>
+    const CATALOG = {
+      Minor: [
+        'Tub, Tile & Window Sealing (Caulking & Grout)',
+        'Draft Stoppers & Door Seals (Weatherstripping & Seals)',
+        'Leaks, Running Toilets & Hoses (Plumbing Wear Items)',
+        'Deck & Fence Washing / Staining (Exterior Wood Protection)',
+        'Wall Cracks, Nail Pops & Paint Touch-Ups (Minor Interior Patching)',
+        'Dryer Vent, Gutter & Tune-Up Cleaning (Mechanical Servicing)'
+      ],
+      Major: [
+        'Smoke & Carbon Monoxide Alarms (Safety Detectors)',
+        'Outside House Painting (Exterior Painting)',
+        'Inside Room & Trim Painting (Interior Repainting)',
+        'Garbage Disposals, Dishwashers & Outlets (Smaller Appliances & Fixtures)',
+        'Hot Water Tank Replacement (Water Heater — Tank Models)',
+        'Garage Door Springs, Cables & Rollers (Garage Door Hardware)',
+        'Garage Door Motor / Opener (Garage Door Opener)',
+        'Fridge, Stove & Washer/Dryer (Major Kitchen Appliances)',
+        'Sink & Bath Faucets (Kitchen & Bath Faucets)',
+        'Furnace & Central A/C Repairs (HVAC Components)',
+        'Shingle & Flashing Roof Repairs (Roof Repairs & Early Evaluation)',
+        'Driveway Sealing & Concrete Cracks (Driveway & Masonry)'
+      ],
+      Ongoing: [
+        'Tub, Tile & Window Sealing (Caulking & Grout)',
+        'Draft Stoppers & Door Seals (Weatherstripping & Seals)',
+        'Leaks, Running Toilets & Hoses (Plumbing Wear Items)',
+        'Deck & Fence Washing / Staining (Exterior Wood Protection)',
+        'Dryer Vent, Gutter & Tune-Up Cleaning (Mechanical Servicing)',
+        'Smoke & Carbon Monoxide Alarms (Safety Detectors)',
+        'Driveway Sealing & Concrete Cracks (Driveway & Masonry)'
+      ]
+    };
 
-    <script>
-      const state = { bucket: 'home', when: 'Today', theme: null };
+    const state = { bucket: 'Minor', when: 'Soonest at my price' };
+    const screens = ['screen-request', 'screen-review', 'screen-payment'];
 
-      function applyTheme(theme) {
-        state.theme = theme;
-        document.body.classList.toggle('day', theme === 'day');
-        document.getElementById('theme-toggle').textContent = theme === 'day' ? '☀️ Day' : '🌙 Night';
-      }
+    function isDaytime() {
+      const h = new Date().getHours();
+      return h >= 6 && h < 18;
+    }
 
-      (function initTheme() {
-        const hour = new Date().getHours();
-        applyTheme(hour >= 6 && hour < 18 ? 'day' : 'night');
-      })();
+    function applyTheme(mode) {
+      const useLight = mode === 'light';
+      document.body.classList.toggle('light', useLight);
+      document.getElementById('theme-toggle').textContent = useLight ? 'Night Mode' : 'Day Mode';
+    }
 
-      document.getElementById('theme-toggle').addEventListener('click', () => {
-        applyTheme(state.theme === 'day' ? 'night' : 'day');
+    function toggleTheme() {
+      const next = document.body.classList.contains('light') ? 'dark' : 'light';
+      sessionStorage.setItem('sl_theme', next);
+      applyTheme(next);
+    }
+
+    applyTheme(sessionStorage.getItem('sl_theme') || (isDaytime() ? 'light' : 'dark'));
+
+    function populateJobs(bucket) {
+      const select = document.getElementById('job');
+      const items = CATALOG[bucket] || [];
+      select.innerHTML = '<option value="">Choose a service...</option>' +
+        items.map(item => `<option value="${item.replace(/"/g, '&quot;')}">${item}</option>`).join('');
+    }
+
+    function goStep(index) {
+      screens.forEach((id, i) => {
+        document.getElementById(id).classList.toggle('active', i === index);
       });
+      document.querySelectorAll('#progress .step-bar').forEach((bar, i) => {
+        bar.classList.toggle('active', i <= index);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-      document.querySelectorAll('#bucket-choices .choice').forEach((btn) => {
+    function wireGroup(id, key, onSelect) {
+      const el = document.getElementById(id);
+      el.querySelectorAll('.opt').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('#bucket-choices .choice').forEach((b) => b.classList.remove('selected'));
+          el.querySelectorAll('.opt').forEach(b => b.classList.remove('selected'));
           btn.classList.add('selected');
-          state.bucket = btn.dataset.bucket;
+          state[key] = btn.dataset.value;
+          if (onSelect) onSelect(state[key]);
         });
       });
+    }
 
-      document.querySelectorAll('#when-choices .choice').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('#when-choices .choice').forEach((b) => b.classList.remove('selected'));
-          btn.classList.add('selected');
-          state.when = btn.dataset.when;
-        });
-      });
+    wireGroup('bucket-grid', 'bucket', (val) => {
+      document.getElementById('freq-wrap').style.display = val === 'Ongoing' ? 'block' : 'none';
+      document.getElementById('budget-label').textContent =
+        val === 'Ongoing' ? '4. Most you will pay per cycle ($) *' : '4. Most you will pay ($) *';
+      populateJobs(val);
+    });
+    wireGroup('when-grid', 'when');
+    populateJobs(state.bucket);
 
-      function goStep(index) {
-        document.querySelectorAll('.screen').forEach((s, i) => s.classList.toggle('active', i === index));
-        document.querySelectorAll('.step-pill').forEach((p, i) => p.classList.toggle('active', i === index));
+    function bucketLabel() {
+      return state.bucket === 'Ongoing'
+        ? `Ongoing (${document.getElementById('frequency').value})`
+        : state.bucket;
+    }
+
+    function goStep2() {
+      const job = document.getElementById('job').value;
+      const budget = parseFloat(document.getElementById('budget').value);
+      const zip = document.getElementById('zip').value.trim();
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const err = document.getElementById('step1-err');
+
+      if (!job || !Number.isFinite(budget) || budget <= 0 || !zip || !name || !phone) {
+        err.textContent = 'Please fill out all required fields (*) before continuing.';
+        return;
       }
+      err.textContent = '';
 
-      function bucketLabel() {
-        const map = { home: 'Home & Yard', snow: 'Snow & Storm', errand: 'Errands & Moving', other: 'Other' };
-        return map[state.bucket] || 'Home & Yard';
+      document.getElementById('rev-type').textContent = bucketLabel();
+      document.getElementById('rev-job').textContent = job;
+      document.getElementById('rev-when').textContent = state.when;
+      document.getElementById('rev-budget').textContent = `$${budget.toFixed(2)}`;
+      document.getElementById('rev-zip').textContent = zip;
+      document.getElementById('rev-contact').textContent = `${name} · ${phone}`;
+      goStep(1);
+    }
+
+    function goStep3() {
+      const job = document.getElementById('job').value;
+      const budget = parseFloat(document.getElementById('budget').value);
+      document.getElementById('pay-type').textContent = bucketLabel();
+      document.getElementById('pay-job').textContent = job;
+      document.getElementById('pay-when').textContent = state.when;
+      document.getElementById('pay-budget').textContent = `$${budget.toFixed(2)}`;
+      document.getElementById('step3-err').textContent = '';
+      document.getElementById('confirm-status').textContent = '';
+      goStep(2);
+    }
+
+    function confirmRequest() {
+      const method = document.getElementById('pay-method').value;
+      const err = document.getElementById('step3-err');
+      if (!method) {
+        err.textContent = 'Please pick a payment method to confirm.';
+        return;
       }
-
-      function goStep2() {
-        const job = document.getElementById('job').value.trim();
-        const budget = parseFloat(document.getElementById('budget').value);
-        const zip = document.getElementById('zip').value.trim();
-        const name = document.getElementById('name').value.trim();
-        const phone = document.getElementById('phone').value.trim();
-        const err = document.getElementById('step1-err');
-
-        if (!job || !Number.isFinite(budget) || budget <= 0 || !zip || !name || !phone) {
-          err.textContent = 'Please fill out all required fields (*) before continuing.';
-          return;
-        }
-        err.textContent = '';
-
-        document.getElementById('rev-type').textContent = bucketLabel();
-        document.getElementById('rev-when').textContent = state.when;
-        document.getElementById('rev-budget').textContent = `$${budget.toFixed(2)}`;
-        document.getElementById('rev-zip').textContent = zip;
-        document.getElementById('rev-contact').textContent = `${name} · ${phone}`;
-        goStep(1);
-      }
-
-      function goStep3() {
-        const method = document.getElementById('pay-method').value;
-        const payZip = document.getElementById('pay-zip').value.trim();
-        const err = document.getElementById('step2-err');
-        if (!method || !payZip) {
-          err.textContent = 'Please choose a payment method and enter your billing ZIP.';
-          return;
-        }
-        err.textContent = '';
-
-        const budget = parseFloat(document.getElementById('budget').value);
-        document.getElementById('conf-id').textContent = 'SL-' + Math.floor(100000 + Math.random() * 900000);
-        document.getElementById('conf-amt').textContent = `$${budget.toFixed(2)}`;
-        document.getElementById('conf-pay').textContent = method;
-        goStep(2);
-      }
-
-      function resetAll() {
-        document.getElementById('job').value = '';
-        document.getElementById('budget').value = '';
-        document.getElementById('zip').value = '';
-        document.getElementById('name').value = '';
-        document.getElementById('phone').value = '';
-        document.getElementById('pay-method').value = '';
-        document.getElementById('pay-zip').value = '';
-        goStep(0);
-      }
-    </script>
-  </body>
+      err.textContent = '';
+      document.getElementById('confirm-status').textContent =
+        `Confirmed (SL-1042) via ${method}. Search is active — we will text you once a crew locks in.`;
+    }
+  </script>
+</body>
 </html>
