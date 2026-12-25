@@ -2,169 +2,164 @@
 body.light{--bg:#f4f4f0;--card:#ffffff;--border:#d8d8d0;--text:#16161a;--muted:#555560;--accent:#f59e0b;--accent-hover:#d97706;--accent-text:#111114;--soft:#fafaf7;--selected-bg:#fffbeb;--ok-bg:#e8f5ee;--ok-text:#14532d;--err-text:#b91c1c;--secondary-bg:#e8e8e2;--secondary-text:#111114;}
 *{box-sizing:border-box;}body{margin:0;font-family:system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--text);padding:1rem;transition:background 0.2s ease,color 0.2s ease;}
 .app{max-width:520px;margin:0.5rem auto 2.5rem;}header{margin-bottom:1rem;}.top-bar{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;}.brand{font-size:1.55rem;font-weight:800;display:flex;align-items:center;gap:0.5rem;}.dot{width:11px;height:11px;border-radius:50%;background:var(--accent);display:inline-block;}.theme-btn{background:var(--card);color:var(--text);border:1.5px solid var(--border);border-radius:999px;padding:0.4rem 0.8rem;font-size:0.85rem;font-weight:700;cursor:pointer;}.tagline{margin:0.4rem 0 0;color:var(--muted);font-size:0.98rem;line-height:1.45;}.steps{display:flex;gap:0.4rem;margin-bottom:0.85rem;}.step-bar{flex:1;height:5px;border-radius:99px;background:var(--border);}.step-bar.active{background:var(--accent-hover);}.card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:1.35rem 1.2rem;box-shadow:0 4px 16px rgba(0,0,0,0.14);}.screen{display:none;}.screen.active{display:block;}h1,h2{margin:0 0 0.35rem;font-size:1.35rem;line-height:1.2;}.hint{margin:0 0 1rem;color:var(--muted);font-size:0.95rem;line-height:1.45;}label{display:block;font-size:1rem;font-weight:700;margin:1rem 0 0.35rem;}.grid{display:flex;flex-direction:column;gap:0.6rem;}.opt{width:100%;text-align:left;background:var(--soft);border:2px solid var(--border);border-radius:12px;padding:0.85rem 1rem;cursor:pointer;color:var(--text);}.opt.selected{border-color:var(--accent-hover);background:var(--selected-bg);}.opt strong{display:block;font-size:1.05rem;}.opt small{display:block;color:var(--muted);font-size:0.88rem;margin-top:0.15rem;}.opt.compact{padding:0.7rem 0.9rem;opacity:0.95;}input,select{width:100%;padding:0.85rem 0.9rem;border:2px solid var(--border);border-radius:10px;font-size:1.05rem;background:var(--soft);color:var(--text);}input:focus,select:focus{outline:none;border-color:var(--accent-hover);}.row{display:flex;gap:0.6rem;margin-top:1.25rem;}.btn{flex:1;padding:0.95rem;border-radius:12px;border:2px solid transparent;font-size:1.05rem;font-weight:800;cursor:pointer;}.btn-primary{background:var(--accent);border-color:var(--accent-hover);color:var(--accent-text);}.btn-secondary{background:var(--secondary-bg);color:var(--secondary-text);flex:0.42;}.summary-row{display:flex;justify-content:space-between;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid var(--border);font-size:0.96rem;}.summary-row span{color:var(--muted);}.badge{display:inline-block;background:var(--ok-bg);color:var(--ok-text);font-size:0.82rem;font-weight:800;padding:0.25rem 0.65rem;border-radius:999px;margin-bottom:0.6rem;}.err-msg{margin-top:0.75rem;color:var(--err-text);font-size:0.92rem;font-weight:700;}.status-msg{margin-top:0.75rem;font-size:0.95rem;color:var(--ok-text);font-weight:700;}</style></head>
-<body><div class="app"><header><div class="top-bar"><div class="brand"><span class="dot"></span> Searchlight</div><button type="button" class="theme-btn" id="theme-toggle" onclick="toggleTheme()">Mode</button></div><p class="tagline">We will do our best to find someone willing to do the job at your price. We will let you know once we lock someone in to schedule the service. You pay us, then we pay them.</p></header><div class="steps" id="progress"><div class="step-bar active"></div><div class="step-bar"></div><div class="step-bar"></div></div><div class="card"><div class="screen active" id="screen-request"><h1>What do you need done?</h1><p class="hint">Pick the bucket that fits, choose the matching service, set your top price, and tell us how to reach you. You pay us, then we pay them.</p><label>1. Job type *</label><div class="grid" id="bucket-grid"><button type="button" class="opt selected" data-value="Minor"><strong>Minor ($1,000 or below)</strong><small>Routine &amp; minor upkeep</small></button><button type="button" class="opt" data-value="Major"><strong>Major (up to a week to finish)</strong><small>Mid-term updates &amp; bigger replacements</small></button><button type="button" class="opt" data-value="Ongoing"><strong>Ongoing (Daily, Weekly, and/or Yearly)</strong><small>Recurring care &amp; scheduled replacements</small></button></div><div id="freq-wrap" style="display:none;"><label for="frequency">How often? *</label><select id="frequency" required><option value="Daily">Daily</option><option value="Weekly">Weekly</option><option value="Yearly">Yearly</option></select></div>
-        <label for="service">2. Matching service *</label>
-        <select id="service" required></select>
+<body><div class="app"><header><div class="top-bar"><div class="brand"><span class="dot"></span>Searchlight</div><button type="button" class="theme-btn" id="theme-toggle" onclick="toggleTheme()">Mode</button></div><p class="tagline">We will do our best to find someone willing to do the job at your price. We will let you know once we lock someone in to schedule the service. You pay us, then we pay them.</p></header><div class="steps" id="progress"><div class="step-bar active"></div><div class="step-bar"></div><div class="step-bar"></div></div><div class="card"><div class="screen active" id="screen-request"><h1>What do you need done?</h1><p class="hint">Pick the bucket that fits, choose the matching service, set your top price, and tell us how to reach you. You pay us, then we pay them.</p><label>1. Job type *</label><div class="grid" id="bucket-grid"><button type="button" class="opt selected" data-value="Minor"><strong>Minor ($1,000 or below)</strong><small>Routine &amp; minor upkeep</small></button><button type="button" class="opt" data-value="Major"><strong>Major (up to a week to finish)</strong><small>Mid-term updates &amp; bigger replacements</small></button><button type="button" class="opt" data-value="Ongoing"><strong>Ongoing (Daily, Weekly, and/or Yearly)</strong><small>Recurring care &amp; scheduled replacements</small></button></div><div id="freq-wrap" style="display:none;"><label for="frequency">How often? *</label><select id="frequency" required><option value="Daily">Daily</option><option value="Weekly">Weekly</option><option value="Yearly">Yearly</option></select></div>
+      <label for="service">2. Matching service *</label>
+      <select id="service" required></select>
 
-        <label for="price">3. Your top price (USD) *</label>
-        <input type="number" id="price" min="1" step="1" placeholder="e.g., 250" required />
+      <label for="price">3. Your top price (USD) *</label>
+      <input type="number" id="price" min="1" step="1" placeholder="e.g., 250" required />
+      <label for="phone">4. Mobile number *</label>
+      <input type="tel" id="phone" placeholder="(555) 123-4567" required />
 
-        <label for="phone">4. Mobile number *</label>
-        <input type="tel" id="phone" placeholder="(555) 123-4567" required />
+      <label for="email">5. Email *</label>
+      <input type="email" id="email" placeholder="you@example.com" required />
 
-        <label for="email">5. Email *</label>
-        <input type="email" id="email" placeholder="you@example.com" required />
+      <label for="notes">6. Notes (optional)</label>
+      <input type="text" id="notes" placeholder="Timing, access, or quick details" />
 
-        <label for="notes">6. Notes (optional)</label>
-        <input type="text" id="notes" placeholder="Timing, access, or quick details" />
+      <div class="err-msg" id="step1-err"></div>
+      <div class="row">
+        <button type="button" class="btn btn-primary" onclick="goStep(2)">Next: Confirm &rarr;</button>
+      </div>
+    </div>
 
-        <div class="err-msg" id="step1-err"></div>
-        <div class="row">
-          <button type="button" class="btn btn-primary" onclick="goStep(2)">Next: Confirm &rarr;</button>
+    <!-- Page 2 -->
+    <div class="screen" id="screen-confirm">
+      <span class="badge">Page 2 of 3 &mdash; Check your details</span>
+      <h2>Look right?</h2>
+      <p class="hint">Make sure your request and contact info match before moving to payment.</p>
+      <div id="confirm-summary"></div>
+
+      <div class="row">
+        <button type="button" class="btn btn-secondary" onclick="goStep(1)">&larr; Edit</button>
+        <button type="button" class="btn btn-primary" onclick="goStep(3)">Looks good &rarr;</button>
+      </div>
+    </div>
+
+    <!-- Page 3 -->
+    <div class="screen" id="screen-payment">
+      <span class="badge">Page 3 of 3 &mdash; Payment &amp; Confirmation</span>
+      <h2>Payment &amp; search confirmation</h2>
+      <p class="hint">We will do our best to find someone willing to do the job at your price. We will let you know once we lock someone in to schedule the service. You pay us, then we pay them.</p>
+
+      <div id="pay-summary"></div>
+
+      <label for="pay-method">Payment method *</label>
+      <select id="pay-method" required onchange="togglePaymentFields()">
+        <option value="">Select a payment method</option>
+        <option value="Card on file">Card on file</option>
+        <option value="ACH / Bank transfer">ACH / Bank transfer</option>
+        <option value="Invoice after crew locks in">Invoice after crew locks in</option>
+      </select>
+
+      <div id="payment-fields">
+        <div id="fields-card" style="display:none;margin-top:0.75rem;">
+          <label for="card-name">Name on card *</label>
+          <input type="text" id="card-name" placeholder="Full name" />
+          <label for="card-last4">Card number or last 4 digits *</label>
+          <input type="text" id="card-last4" placeholder="e.g., 4242" maxlength="19" />
+          <label for="card-exp">Expiration (MM/YY) *</label>
+          <input type="text" id="card-exp" placeholder="MM/YY" maxlength="5" />
+        </div>
+        <div id="fields-ach" style="display:none;margin-top:0.75rem;">
+          <label for="ach-name">Account holder name *</label>
+          <input type="text" id="ach-name" placeholder="Full name or business" />
+          <label for="ach-routing">Routing number *</label>
+          <input type="text" id="ach-routing" placeholder="9-digit routing number" maxlength="9" />
+          <label for="ach-account">Account number *</label>
+          <input type="text" id="ach-account" placeholder="Bank account number" maxlength="17" />
+        </div>
+        <div id="fields-invoice" style="display:none;margin-top:0.75rem;">
+          <label for="inv-contact">Billing contact / company *</label>
+          <input type="text" id="inv-contact" placeholder="Name or company" />
+          <label for="inv-email">Billing email *</label>
+          <input type="email" id="inv-email" placeholder="billing@example.com" />
+          <p class="hint" style="margin:0.5rem 0 0;">We will send an invoice once a crew locks in at your price.</p>
         </div>
       </div>
 
-      <!-- Page 2 -->
-      <div class="screen" id="screen-confirm">
-        <span class="badge">Page 2 of 3 &mdash; Check your details</span>
-        <h2>Look right?</h2>
-        <p class="hint">Make sure your request and contact info match before moving to payment.</p>
+      <label for="pay-notes">Billing / scheduling notes (optional)</label>
+      <input type="text" id="pay-notes" placeholder="e.g., Gate code or call before paying" />
 
-        <div id="confirm-summary"></div>
+      <div id="stripe-checkout" data-stripe-account="acct_1UqJ2f2Lv2wczKHw" data-publishable-key="pk_test_placeholder_acct_1UqJ2f2Lv2wczKHw;" style="margin-top:1rem;"></div>
 
-        <div class="row">
-          <button type="button" class="btn btn-secondary" onclick="goStep(1)">&larr; Edit</button>
-          <button type="button" class="btn btn-primary" onclick="goStep(3)">Looks good &rarr;</button>
-        </div>
+      <div class="err-msg" id="step3-err"></div>
+      <div class="row">
+        <button type="button" class="btn btn-secondary" onclick="goStep(1)">&larr; Back</button>
+        <button type="button" class="btn btn-primary" onclick="confirmPayment()">Confirm &amp; Start Search</button>
       </div>
-
-      <!-- Page 3 -->
-      <div class="screen" id="screen-payment">
-        <span class="badge">Page 3 of 3 &mdash; Payment &amp; Confirmation</span>
-        <h2>Payment &amp; search confirmation</h2>
-        <p class="hint">We will do our best to find someone willing to do the job at your price. We will let you know once we lock someone in to schedule the service. You pay us, then we pay them.</p>
-
-        <div id="pay-summary"></div>
-
-        <label for="pay-method">Payment method *</label>
-        <select id="pay-method" required>
-          <option value="">Select a payment method</option>
-          <option value="Card on file">Card on file</option>
-          <option value="ACH / Bank transfer">ACH / Bank transfer</option>
-          <option value="Invoice after crew locks in">Invoice after crew locks in</option>
-        </select>
-
-        <label for="pay-notes">Billing / scheduling notes (optional)</label>
-        <input type="text" id="pay-notes" placeholder="e.g., Gate code or call before paying" />
-
-        <div id="stripe-checkout" data-stripe-account="acct_1UqJ2f2Lv2wczKHw" data-publishable-key="pk_test_placeholder_acct_1UqJ2f2Lv2wczKHw" style="margin-top:1rem;"></div>
-
-        <div class="err-msg" id="step3-err"></div>
-        <div class="row">
-          <button type="button" class="btn btn-secondary" onclick="goStep(1)">&larr; Back</button>
-          <button type="button" class="btn btn-primary" onclick="confirmRequest()">Confirm &amp; Start Search</button>
-        </div>
-        <div class="status-msg" id="confirm-status"></div>
-        <div id="confirmation-panel" style="display:none;margin-top:1rem;padding:0.9rem 1rem;border:2px solid var(--border);border-radius:12px;background:var(--soft);">
-          <strong>Your Price Repairs</strong>
-          <div style="color:var(--muted);font-size:0.88rem;margin-top:0.2rem;">EIN 43-3660071</div>
-          <div id="confirmation-details" style="margin-top:0.45rem;font-size:0.94rem;"></div>
-        </div>
+      <div class="status-msg" id="confirm-status"></div>
+      <div id="confirmation-panel" style="display:none;margin-top:1rem;padding:0.9rem 1rem;border:2px solid var(--border);border-radius:12px;background:var(--soft);">
+        <strong>Your Price Repairs</strong>
+        <div style="color:var(--muted);font-size:0.88rem;margin:0.2rem;">EIN 43-3660071</div>
+        <div id="confirmation-details" style="margin-top:0.45rem;font-size:0.94rem;"></div>
       </div>
     </div>
   </div>
+</div>
 
   <script>
-    const CATALOG = {
+    const SERVICES = {
       Minor: [
-        'Cleaning (Deep / Move-Out)',
-        'Drywall Repair',
-        'Faucet / Toilet / Drain Fix',
-        'Furniture Assembly',
-        'Gutter Cleaning',
-        'Handyman Repairs',
-        'Light Fixture / Outlet Swap',
-        'Lock / Door Hardware Fix',
-        'Painting (Room / Trim)',
-        'Pressure Washing',
-        'Yard Cleanup / Hauling'
+        'Housekeeping', 'Handyman Repairs', 'Gutter Cleaning', 'Window Washing',
+        'Pressure Washing', 'Lawn Mowing & Trimming', 'Pool Maintenance',
+        'Pest Control', 'Dryer Vent Cleaning', 'Junk Removal', 'Appliance Repair',
+        'Locksmith Services', 'TV Mounting', 'Furniture Assembly',
+        'Carpet Cleaning', 'Snow Removal', 'Plumbing Leak & Drain Fix',
+        'Minor Electrical Fixes'
       ],
       Major: [
-        'Bathroom Refresh',
-        'Deck Repair / Staining',
-        'Electrical Panel / Rewire',
-        'Exterior House Painting',
-        'Fence Installation',
-        'Flooring Replacement',
-        'Garage Door Replacement',
-        'HVAC Repair / Install',
-        'Kitchen Refresh',
-        'Roof Repair / Shingle Patch',
-        'Tree Removal / Trimming',
-        'Water Heater Replacement'
+        'Roof Repair & Replacement', 'Kitchen Remodel', 'Bathroom Remodel',
+        'Exterior Painting', 'Interior Painting', 'Flooring Installation',
+        'Drywall & Framing', 'HVAC Replacement', 'Electrical Panel Upgrade',
+        'Sewer Line & Pipe Repiping', 'Deck & Patio Build', 'Fence Installation',
+        'Concrete Driveway & Sidewalk', 'Tree Removal & Stump Grinding',
+        'Foundation Repair', 'Window & Door Replacement', 'Siding Replacement',
+        'Basement Waterproofing'
       ],
-      Ongoing: {
-        Daily: [
-          'Commercial Janitorial',
-          'Daily Trash / Lot Sweep',
-          'Pet / Kennel Care',
-          'Pool Chemical Check'
-        ],
-        Weekly: [
-          'Lawn Mowing & Edging',
-          'Pool Maintenance',
-          'Trash Bin Pull-Out',
-          'Weekly House Cleaning'
-        ],
-        Yearly: [
-          'Chimney Sweep & Inspection',
-          'Gutter & Roof Checkup',
-          'HVAC Seasonal Tune-Up',
-          'Sprinkler Blowout / Startup',
-          'Tree Pruning / Health Check'
-        ]
-      }
+      Ongoing: [
+        'Weekly Lawn Care', 'Monthly Pool Service', 'Quarterly Pest Control',
+        'Seasonal HVAC Tune-Ups', 'Bi-Weekly Housekeeping', 'Annual Gutter Cleaning',
+        'Monthly Landscape Maintenance', 'Annual Roof Inspection',
+        'Quarterly Filter & Vent Service', 'Year-Round Snow & Ice Plan',
+        'Annual Exterior Wash', 'Monthly Handyman Retainer',
+        'Scheduled Appliance Check', 'Ongoing Tree & Shrub Care',
+        'Annual Plumbing & Drain Flush'
+      ]
     };
 
-    let selectedBucket = 'Minor';
-
-    function toggleTheme() {
-      const light = document.body.classList.toggle('light');
-      document.getElementById('theme-toggle').textContent = light ? 'Dark' : 'Light';
-    }
-
-    function updateServices() {
-      const freqWrap = document.getElementById('freq-wrap');
-      const freq = document.getElementById('frequency').value;
-      const select = document.getElementById('service');
-      let list = [];
-      if (selectedBucket === 'Ongoing') {
-        freqWrap.style.display = 'block';
-        list = CATALOG.Ongoing[freq] || [];
-      } else {
-        freqWrap.style.display = 'none';
-        list = CATALOG[selectedBucket] || [];
-      }
-      select.innerHTML = '<option value="">Choose a service</option>' +
-        list.map((s) => `<option value="${s}">${s}</option>`).join('');
-    }
-
-    document.querySelectorAll('#bucket-grid .opt').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#bucket-grid .opt').forEach((b) => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        selectedBucket = btn.dataset.value;
-        updateServices();
-      });
+    const bucketGrid = document.getElementById('bucket-grid');
+    bucketGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt');
+      if (!btn) return;
+      bucketGrid.querySelectorAll('.opt').forEach((b) => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      const bucket = btn.dataset.value;
+      document.getElementById('freq-wrap').style.display = bucket === 'Ongoing' ? 'block' : 'none';
+      populateServices(bucket);
     });
 
-    document.getElementById('frequency').addEventListener('change', updateServices);
-    updateServices();
+    function populateServices(bucket) {
+      const sel = document.getElementById('service');
+      sel.innerHTML = '';
+      (SERVICES[bucket] || []).forEach((s) => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        sel.appendChild(opt);
+      });
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
 
     function getFormData() {
+      const selected = bucketGrid.querySelector('.opt.selected');
+      const bucket = selected ? selected.dataset.value : 'Minor';
       return {
-        bucket: selectedBucket,
-        frequency: selectedBucket === 'Ongoing' ? document.getElementById('frequency').value : 'One-time',
+        bucket,
+        frequency: document.getElementById('frequency').value,
         service: document.getElementById('service').value,
         price: document.getElementById('price').value.trim(),
         phone: document.getElementById('phone').value.trim(),
@@ -173,34 +168,44 @@ body.light{--bg:#f4f4f0;--card:#ffffff;--border:#d8d8d0;--text:#16161a;--muted:#
       };
     }
 
-    function validateStep1(d) {
-      if (!d.service) return 'Please choose a matching service.';
-      if (!d.price || Number(d.price) <= 0) return 'Please enter your top price.';
-      if (!d.phone) return 'Please enter your mobile number.';
-      if (!d.email || !d.email.includes('@')) return 'Please enter a valid email.';
-      return '';
+    function renderSummary(targetId, d) {
+      document.getElementById(targetId).innerHTML = `
+        <div class="summary-row"><span>Job type</span><strong>${esc(d.bucket)}</strong></div>
+        ${d.bucket === 'Ongoing' ? `<div class="summary-row"><span>Schedule</span><strong>${esc(d.frequency)}</strong></div>` : ''}
+        <div class="summary-row"><span>Service</span><strong>${esc(d.service)}</strong></div>
+        <div class="summary-row"><span>Your top price</span><strong>$${esc(d.price)}</strong></div>
+        <div class="summary-row"><span>Mobile</span><strong>${esc(d.phone)}</strong></div>
+        <div class="summary-row"><span>Email</span><strong>${esc(d.email)}</strong></div>
+        ${d.notes ? `<div class="summary-row"><span>Notes</span><strong>${esc(d.notes)}</strong></div>` : ''}
+      `;
     }
 
-    function renderSummary(targetId, d) {
-      const rows = [
-        ['Job type', d.bucket],
-        ['Schedule', d.frequency],
-        ['Service', d.service],
-        ['Top price', '$' + Number(d.price).toLocaleString()],
-        ['Mobile', d.phone],
-        ['Email', d.email]
-      ];
-      if (d.notes) rows.push(['Notes', d.notes]);
-      document.getElementById(targetId).innerHTML = rows
-        .map(([k, v]) => `<div class="summary-row"><span>${k}</span><strong>${v}</strong></div>`)
-        .join('');
+    function renderPaymentSummary(d) {
+      const base = Number(d.price) || 0;
+      const fee = Math.round(base * 0.05 * 100) / 100;
+      const total = base + fee;
+      document.getElementById('pay-summary').innerHTML = `
+        <div class="summary-row"><span>Job type</span><strong>${esc(d.bucket)}</strong></div>
+        ${d.bucket === 'Ongoing' ? `<div class="summary-row"><span>Schedule</span><strong>${esc(d.frequency)}</strong></div>` : ''}
+        <div class="summary-row"><span>Service</span><strong>${esc(d.service)}</strong></div>
+        <div class="summary-row"><span>Your top price</span><strong>$${base.toFixed(2)}</strong></div>
+        <div class="summary-row"><span>Searchlight fee (5%)</span><strong>$${fee.toFixed(2)}</strong></div>
+        <div class="summary-row"><span>Estimated total</span><strong>$${total.toFixed(2)}</strong></div>
+        <div class="summary-row"><span>Mobile</span><strong>${esc(d.phone)}</strong></div>
+        <div class="summary-row"><span>Email</span><strong>${esc(d.email)}</strong></div>
+        ${d.notes ? `<div class="summary-row"><span>Notes</span><strong>${esc(d.notes)}</strong></div>` : ''}
+      `;
     }
 
     function goStep(step) {
       const d = getFormData();
       const err1 = document.getElementById('step1-err');
       if (step > 1) {
-        const msg = validateStep1(d);
+        let msg = '';
+        if (!d.service) msg = 'Please select a matching service.';
+        else if (!d.price || Number(d.price) <= 0) msg = 'Please enter a valid top price.';
+        else if (!d.phone) msg = 'Please enter your mobile number.';
+        else if (!d.email || !d.email.includes('@')) msg = 'Please enter a valid email address.';
         if (msg) {
           err1.textContent = msg;
           return;
@@ -208,7 +213,7 @@ body.light{--bg:#f4f4f0;--card:#ffffff;--border:#d8d8d0;--text:#16161a;--muted:#
         err1.textContent = '';
       }
       if (step === 2) renderSummary('confirm-summary', d);
-      if (step === 3) renderSummary('pay-summary', d);
+      if (step === 3) { renderPaymentSummary(d); togglePaymentFields(); }
 
       document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
       const ids = { 1: 'screen-request', 2: 'screen-confirm', 3: 'screen-payment' };
@@ -220,14 +225,50 @@ body.light{--bg:#f4f4f0;--card:#ffffff;--border:#d8d8d0;--text:#16161a;--muted:#
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function confirmRequest() {
+    function togglePaymentFields() {
+      const method = document.getElementById('pay-method').value;
+      const cardEl = document.getElementById('fields-card');
+      const achEl = document.getElementById('fields-ach');
+      const invEl = document.getElementById('fields-invoice');
+      if (cardEl) cardEl.style.display = method === 'Card on file' ? 'block' : 'none';
+      if (achEl) achEl.style.display = method === 'ACH / Bank transfer' ? 'block' : 'none';
+      if (invEl) invEl.style.display = method === 'Invoice after crew locks in' ? 'block' : 'none';
+      const err = document.getElementById('step3-err');
+      if (err) err.textContent = '';
+    }
+
+    function confirmPayment() {
       const method = document.getElementById('pay-method').value;
       const err = document.getElementById('step3-err');
       if (!method) {
         err.textContent = 'Please pick a payment method to confirm.';
         return;
       }
+      if (method === 'Card on file') {
+        const cname = document.getElementById('card-name').value.trim();
+        const clast4 = document.getElementById('card-last4').value.replace(/\s+/g, '');
+        const cexp = document.getElementById('card-exp').value.trim();
+        if (!cname) { err.textContent = 'Please enter the name on card.'; return; }
+        if (clast4.length < 4 || !/^\d+$/.test(clast4)) { err.textContent = 'Please enter valid card digits (at least 4 digits).'; return; }
+        if (!/^\d{2}\/\d{2}$/.test(cexp)) { err.textContent = 'Please enter card expiration as MM/YY.'; return; }
+      } else if (method === 'ACH / Bank transfer') {
+        const aname = document.getElementById('ach-name').value.trim();
+        const aroute = document.getElementById('ach-routing').value.trim();
+        const aacct = document.getElementById('ach-account').value.trim();
+        if (!aname) { err.textContent = 'Please enter the bank account holder name.'; return; }
+        if (!/^\d{9}$/.test(aroute)) { err.textContent = 'Please enter a valid 9-digit routing number.'; return; }
+        if (aacct.length < 4 || !/^\d+$/.test(aacct)) { err.textContent = 'Please enter a valid bank account number.'; return; }
+      } else if (method === 'Invoice after crew locks in') {
+        const icontact = document.getElementById('inv-contact').value.trim();
+        const iemail = document.getElementById('inv-email').value.trim();
+        if (!icontact) { err.textContent = 'Please enter a billing contact or company.'; return; }
+        if (!iemail || !iemail.includes('@')) { err.textContent = 'Please enter a valid billing email.'; return; }
+      }
       err.textContent = '';
+      const d = getFormData();
+      const base = Number(d.price) || 0;
+      const fee = Math.round(base * 0.05 * 100) / 100;
+      const total = base + fee;
       const stripeAccount = 'acct_1UqJ2f2Lv2wczKHw';
       const stripePublishableKey = 'pk_test_placeholder_acct_1UqJ2f2Lv2wczKHw';
       const stripeEl = document.getElementById('stripe-checkout');
@@ -237,25 +278,31 @@ body.light{--bg:#f4f4f0;--card:#ffffff;--border:#d8d8d0;--text:#16161a;--muted:#
         stripeEl.textContent = `Stripe Embedded Checkout ready (${stripeAccount} / ${stripePublishableKey}).`;
       }
       document.getElementById('confirm-status').textContent =
-        `Confirmed (SL-1042) via ${method}. Search is active — we will text you once a crew locks in.`;
+        `Confirmed (SL-1042) via ${method} — $${total.toFixed(2)} (incl. 5% fee). Search is active - we will text you once a crew locks in.`;
       const panel = document.getElementById('confirmation-panel');
       const details = document.getElementById('confirmation-details');
       if (panel && details) {
         panel.style.display = 'block';
-        details.textContent = `Confirmed (SL-1042) via ${method} — Your Price Repairs (EIN 43-3660071).`;
+        details.textContent = `Confirmed (SL-1042) via ${method} — $${total.toFixed(2)} total ($${base.toFixed(2)} + $${fee.toFixed(2)} fee) - Your Price Repairs (EIN 43-3660071).`;
       }
-      fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          access_key: '1217067e-2243-47db-aee1-81c74b7dcc6d',
-          subject: 'Searchlight Request Confirmed (SL-1042)',
-          payment_method: method,
-          business: 'Your Price Repairs',
-          ein: '43-3660071'
-        })
-      }).catch(() => {});
     }
+
+    function confirmRequest() {
+      confirmPayment();
+    }
+
+    const root = document.body;
+    function applyTheme(theme) {
+      root.classList.toggle('light', theme === 'light');
+      document.getElementById('theme-toggle').textContent = theme === 'light' ? 'Dark' : 'Light';
+    }
+    function toggleTheme() {
+      const next = root.classList.contains('light') ? 'dark' : 'light';
+      localStorage.setItem('searchlight-theme', next);
+      applyTheme(next);
+    }
+    applyTheme(localStorage.getItem('searchlight-theme') || 'dark');
+    populateServices('Minor');
   </script>
 </body>
 </html>
